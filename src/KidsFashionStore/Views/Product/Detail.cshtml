@@ -1,0 +1,77 @@
+@model KidsFashionStore.Models.ViewModels.ProductDetailViewModel
+@using KidsFashionStore.Helpers
+@{
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var mainImg = Model.Images.Any() ? Url.Content(Model.Images[0]) : noImg;
+}
+<p class="text-muted">
+    @Html.ActionLink("Trang chủ", "Index", "Home") /
+    @Html.ActionLink(Model.CategoryName, "Index", "Product", new { categoryId = Model.CategoryId }, null) /
+    @Model.ProductName
+</p>
+
+<div class="detail">
+    <div>
+        <img id="mainImg" class="main-img" src="@mainImg" alt="@Model.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+        <div class="thumbs">
+            @foreach (var img in Model.Images)
+            {
+                <img src="@Url.Content(img)" alt="@Model.ProductName" onclick="document.getElementById('mainImg').src=this.src" onerror="this.style.display='none'" />
+            }
+        </div>
+    </div>
+    <div>
+        <h1>@Model.ProductName</h1>
+        <p>Mã SP: <b>@("SP" + Model.ProductId.ToString("000"))</b> · @Model.CategoryName · @AdminFormat.GenderLabel(Model.Gender)</p>
+        <p>
+            <span class="price" style="font-size:26px">@AdminFormat.Money(Model.FinalPrice)</span>
+            @if (Model.DiscountPercent > 0)
+            {
+                <span class="old-price">@AdminFormat.Money(Model.Price)</span>
+                <span class="sale-badge" style="position:static">-@(Model.DiscountPercent)%</span>
+            }
+        </p>
+
+        @if (Model.TotalStock == 0)
+        {
+            <p class="text-danger"><b>Hết hàng</b></p>
+        }
+        else
+        {
+            using (Html.BeginForm("Add", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label for="variantId"><b>Chọn size – màu:</b></label>
+                    <select id="variantId" name="variantId" class="form-select">
+                        @foreach (var v in Model.Variants)
+                        {
+                            <option value="@v.VariantId" disabled="@(v.StockQuantity == 0)">
+                                Size @v.Size – @v.Color (@(v.StockQuantity == 0 ? "hết hàng" : "còn " + v.StockQuantity))
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="quantity"><b>Số lượng:</b></label>
+                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.TotalStock" class="form-control" style="max-width:120px" />
+                </div>
+                <button type="submit" class="btn-kid">Thêm vào giỏ hàng</button>
+            }
+        }
+
+        <h4 class="mt-4">Mô tả</h4>
+        <p class="desc">@Model.Description</p>
+    </div>
+</div>
+
+@if (Model.Related.Any())
+{
+    <h2 class="section-title mt-4">Sản phẩm liên quan</h2>
+    <div class="product-grid">
+        @foreach (var p in Model.Related)
+        {
+            @Html.Partial("_ProductCard", p)
+        }
+    </div>
+}

@@ -1,20 +1,93 @@
-﻿/* Set padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
+﻿/* =========================================================
+   KidsFashion - giao diện khách hàng
+   ========================================================= */
+:root {
+    --pink: #ff6f91;
+    --blue: #4d96ff;
+    --text: #333;
+    --muted: #888;
+    --bg: #fffaf5;
 }
 
-/* Override the default bootstrap behavior where horizontal description lists 
-   will truncate terms that are too long to fit in the left column 
-*/
-.dl-horizontal dt {
-    white-space: normal;
-}
+body { background: var(--bg); color: var(--text); font-family: "Segoe UI", Arial, sans-serif; padding-top: 0; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { color: var(--pink); }
 
-/* Set width on the form input elements since they're 100% wide by default */
-input,
-select,
-textarea {
-    max-width: 280px;
+/* Header + menu 2 cấp */
+.site-header { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.06); position: sticky; top: 0; z-index: 100; }
+.header-top { display: flex; align-items: center; gap: 16px; padding: 12px 0; flex-wrap: wrap; }
+.logo { font-size: 26px; font-weight: 700; color: var(--blue); }
+.logo span { color: var(--pink); }
+.search-box { flex: 1; display: flex; min-width: 220px; }
+.search-box input { flex: 1; border: 2px solid var(--blue); border-right: 0; border-radius: 20px 0 0 20px; padding: 6px 14px; outline: none; }
+.search-box button { border: 0; background: var(--blue); color: #fff; padding: 6px 18px; border-radius: 0 20px 20px 0; }
+.search-box button:hover { background: var(--pink); }
+.header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.cart-badge { background: var(--pink); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+.hello { color: var(--muted); }
+.main-nav { background: var(--blue); }
+.menu, .submenu { list-style: none; margin: 0; padding: 0; }
+.menu { display: flex; flex-wrap: wrap; }
+.menu > li { position: relative; }
+.menu > li > a { display: block; color: #fff; padding: 10px 16px; font-weight: 600; }
+.menu > li:hover > a { background: var(--pink); color: #fff; }
+.submenu { display: none; position: absolute; top: 100%; left: 0; min-width: 200px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); border-radius: 0 0 8px 8px; z-index: 200; }
+.has-sub:hover .submenu { display: block; }
+.submenu a { display: block; padding: 8px 16px; color: var(--text); }
+.submenu a:hover { background: #fff0f4; color: var(--pink); }
+
+/* Khung trang */
+.site-main { padding: 24px 0 40px; min-height: 60vh; }
+.site-footer { background: #2d3047; color: #ccc; padding: 18px 0; text-align: center; }
+.section-title { font-size: 22px; font-weight: 700; margin: 8px 0 16px; border-left: 5px solid var(--pink); padding-left: 10px; }
+.box { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+.form-narrow { max-width: 460px; margin: 0 auto; }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+.hero { background: linear-gradient(120deg, #ffe3ec, #e3f0ff); border-radius: 16px; padding: 36px 28px; }
+.hero h1 { font-weight: 800; color: #2d3047; }
+
+/* Thẻ sản phẩm */
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.product-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); transition: transform .2s, box-shadow .2s; position: relative; display: flex; flex-direction: column; }
+.product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+.product-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #f3f3f3; }
+.product-card .info { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.product-card .name { color: var(--text); font-weight: 600; min-height: 42px; }
+.product-card .name:hover { color: var(--pink); }
+.price { color: var(--pink); font-weight: 700; font-size: 17px; }
+.old-price { color: var(--muted); text-decoration: line-through; font-size: 13px; margin-left: 6px; }
+.sale-badge { position: absolute; top: 10px; left: 10px; background: var(--pink); color: #fff; font-weight: 700; border-radius: 6px; padding: 2px 8px; font-size: 13px; }
+
+/* Lọc, phân trang, nút */
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #fff; padding: 12px; border-radius: 10px; margin-bottom: 16px; }
+.filter-bar select, .filter-bar input[type=text] { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; }
+.filter-bar label { margin: 0; cursor: pointer; }
+.btn-kid { display: inline-block; background: var(--pink); color: #fff; border: 0; border-radius: 20px; padding: 8px 22px; font-weight: 600; text-align: center; }
+.btn-kid:hover { background: #ff4f78; color: #fff; }
+.pager { display: flex; gap: 6px; justify-content: center; margin-top: 24px; }
+.pager a, .pager span { padding: 6px 12px; border-radius: 6px; background: #fff; border: 1px solid #eee; }
+.pager .current { background: var(--blue); color: #fff; }
+
+/* Chi tiết sản phẩm, giỏ hàng */
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; background: #fff; padding: 20px; border-radius: 12px; }
+.detail .main-img { width: 100%; border-radius: 10px; aspect-ratio: 1 / 1; object-fit: cover; background: #f3f3f3; }
+.detail h1 { font-size: 26px; font-weight: 700; }
+.thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.thumbs img { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+.thumbs img:hover { border-color: var(--pink); }
+.detail .desc { white-space: pre-line; color: #555; }
+.table-cart img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; margin-right: 8px; }
+
+/* Nhãn trạng thái đơn hàng (OrderStatus.CssClass) */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.badge-pending { background: #fff3cd; color: #8a6d00; }
+.badge-confirmed { background: #e3f0ff; color: #1f5fbf; }
+.badge-shipping { background: #efe3ff; color: #6a3fbf; }
+.badge-completed { background: #e5f4e4; color: #1d7a35; }
+.badge-cancelled { background: #fbebeb; color: #b02a2a; }
+
+@media (max-width: 768px) {
+    .detail { grid-template-columns: 1fr; }
+    .menu > li { width: 50%; }
+    .submenu { position: static; box-shadow: none; }
 }

@@ -1,36 +1,67 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@using KidsFashionStore.Helpers
+@{
+    var fullName = Session[SessionKeys.FullName] as string;
+    var role = Session[SessionKeys.Role] as string;
+    var cartCount = CartSession.TotalQuantity(Session);
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - My ASP.NET Application</title>
+    <title>@ViewBag.Title - KidsFashion</title>
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
-        <div class="container">
-            @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                </ul>
+    <header class="site-header">
+        <div class="container header-top">
+            <a class="logo" href="@Url.Action("Index", "Home")">Kids<span>Fashion</span></a>
+            <form class="search-box" action="@Url.Action("Index", "Product")" method="get">
+                <input type="text" name="keyword" value="@Request.QueryString["keyword"]" placeholder="Tìm áo, quần, váy..." />
+                <button type="submit">Tìm</button>
+            </form>
+            <div class="header-actions">
+                <a href="@Url.Action("Index", "Cart")">Giỏ hàng <span class="cart-badge">@cartCount</span></a>
+                @if (fullName != null)
+                {
+                    <span class="hello">Chào, @fullName</span>
+                    if (role == "Admin")
+                    {
+                        <a href="@Url.Action("Index", "Admin")">Quản trị</a>
+                    }
+                    <a href="@Url.Action("History", "Order")">Đơn của tôi</a>
+                    <a href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Account")">Đăng nhập</a>
+                    <a href="@Url.Action("Register", "Account")">Đăng ký</a>
+                }
             </div>
         </div>
-    </nav>
-    <div class="container body-content">
+        <nav class="main-nav">
+            <div class="container">
+                @Html.Action("CategoryMenu", "Home")
+            </div>
+        </nav>
+    </header>
+
+    <main class="container site-main">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
         @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
-        </footer>
-    </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">&copy; @DateTime.Now.Year KidsFashion – Đồ án Lập trình Web, HUIT</div>
+    </footer>
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
