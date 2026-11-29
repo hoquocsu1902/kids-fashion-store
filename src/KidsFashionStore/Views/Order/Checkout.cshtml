@@ -1,0 +1,75 @@
+﻿@model KidsFashionStore.Models.ViewModels.CheckoutViewModel
+@using KidsFashionStore.Helpers
+@using KidsFashionStore.Models.Cart
+@{
+    ViewBag.Title = "Đặt hàng";
+    var cart = (List<CartItem>)ViewBag.Cart;
+    var noImg = Url.Content("~/Content/images/no-image.png");
+}
+<div class="steps">
+    <span class="step done"><span class="num">✓</span> Giỏ hàng</span>
+    <span class="step-line"></span>
+    <span class="step current"><span class="num">2</span> Thông tin nhận hàng</span>
+    <span class="step-line"></span>
+    <span class="step"><span class="num">3</span> Hoàn tất</span>
+</div>
+
+@using (Html.BeginForm("Checkout", "Order", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="checkout-layout">
+        <div class="box">
+            <h1 class="page-title" style="font-size:24px">Thông tin nhận hàng</h1>
+            <p class="text-muted">Thông tin đã được điền sẵn từ tài khoản, bạn có thể sửa cho đơn này.</p>
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    @Html.LabelFor(m => m.ReceiverName, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.ReceiverName, new { @class = "form-control", autocomplete = "name" })
+                    @Html.ValidationMessageFor(m => m.ReceiverName, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-sm-6">
+                    @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", autocomplete = "tel" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.ShippingAddress, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control", rows = 2, autocomplete = "street-address" })
+                    @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.Note, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = 2, placeholder = "Ví dụ: giao giờ hành chính, gọi trước khi giao..." })
+                    @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <h5 class="mt-4">Phương thức thanh toán</h5>
+            <div class="pay-option">@Icon.Get("cash") Thanh toán khi nhận hàng (COD)</div>
+            <a class="fw-bold" href="@Url.Action("Index", "Cart")">← Quay lại giỏ hàng</a>
+        </div>
+
+        <aside class="box summary">
+            <h5>Đơn hàng (@(cart.Sum(i => i.Quantity)) sản phẩm)</h5>
+            <div class="summary-items">
+                @foreach (var i in cart)
+                {
+                    <div class="summary-item">
+                        <img src="@(string.IsNullOrEmpty(i.Image) ? noImg : Url.Content(i.Image))" alt="@i.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+                        <div><b>@i.ProductName</b><small>Size @i.Size · @i.Color · x@(i.Quantity)</small></div>
+                        <b>@AdminFormat.Money(i.Total)</b>
+                    </div>
+                }
+            </div>
+            <div class="sum-row"><span>Tạm tính</span><b>@AdminFormat.Money((decimal)ViewBag.Total)</b></div>
+            <div class="sum-row"><span>Phí giao hàng</span><b style="color:var(--mint)">Miễn phí</b></div>
+            <div class="sum-row total"><span>Tổng cộng</span><span class="price">@AdminFormat.Money((decimal)ViewBag.Total)</span></div>
+            <button type="submit" class="btn-kid btn-lg">Đặt hàng</button>
+            <div class="note">@Icon.Get("shield") Bạn chỉ thanh toán khi nhận được hàng</div>
+        </aside>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

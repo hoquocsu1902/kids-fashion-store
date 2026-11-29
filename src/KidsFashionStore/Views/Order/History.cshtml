@@ -1,0 +1,56 @@
+﻿@model List<KidsFashionStore.Models.Order>
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+    ViewBag.AccountTab = "orders";
+    var noImg = Url.Content("~/Content/images/no-image.png");
+}
+<div class="account-layout">
+    @Html.Partial("_AccountMenu")
+    <div class="box">
+        <h1 class="page-title" style="font-size:24px">Đơn hàng của tôi</h1>
+        @if (!Model.Any())
+        {
+            <div class="empty-state">
+                <div class="emoji">📦</div>
+                <h4>Bạn chưa có đơn hàng nào</h4>
+                <p>Đơn hàng sau khi đặt sẽ hiển thị ở đây để bạn theo dõi.</p>
+                <a class="btn-kid" href="@Url.Action("Index", "Product")">Mua sắm ngay</a>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">@Model.Count đơn hàng</p>
+            <div class="table-responsive">
+                <table class="table-kid">
+                    <thead>
+                        <tr><th>Đơn hàng</th><th>Sản phẩm</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model)
+                        {
+                            var first = o.OrderDetails.FirstOrDefault();
+                            var count = o.OrderDetails.Sum(d => d.Quantity);
+                            <tr>
+                                <td><b>#@o.OrderId</b><br /><small class="text-muted">@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</small></td>
+                                <td>
+                                    @if (first != null)
+                                    {
+                                        var img = first.ProductVariant.Product.MainImage;
+                                        <div class="line-item">
+                                            <img src="@(string.IsNullOrEmpty(img) ? noImg : Url.Content(img))" alt="" onerror="this.onerror=null;this.src='@noImg'" />
+                                            <div>@first.ProductVariant.Product.ProductName<br /><small class="text-muted">@count sản phẩm</small></div>
+                                        </div>
+                                    }
+                                </td>
+                                <td><b>@AdminFormat.Money(o.TotalAmount)</b></td>
+                                <td><span class="@OrderStatus.CssClass(o.Status)">@OrderStatus.Label(o.Status)</span></td>
+                                <td class="text-end"><a class="fw-bold" href="@Url.Action("Detail", "Order", new { id = o.OrderId })">Chi tiết →</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
