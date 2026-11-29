@@ -28,6 +28,10 @@ tìm kiếm không phân biệt dấu · lọc bé trai/bé gái, khoảng giá 
 · Mua ngay · đặt hàng trong transaction (trừ tồn kho) · lịch sử, chi tiết, hủy đơn · đăng ký, đăng nhập,
 hồ sơ cá nhân, đổi mật khẩu · trang 404 thân thiện.
 
+**Giao diện khách hàng:** tông pastel hồng – xanh, font Nunito (có đủ dấu tiếng Việt, nhúng sẵn trong
+`Content/fonts`, không cần Internet) · banner ảnh sản phẩm thật · thanh lọc bên trái · chọn size – màu dạng ô bấm ·
+giỏ hàng và đặt hàng 3 bước · khu vực tài khoản có menu riêng · icon SVG nhúng (`Helpers/Icon.cs`) · responsive cho điện thoại.
+
 **Quản trị (`/Admin`, tài khoản `admin`):** tổng quan · CRUD danh mục · CRUD sản phẩm, biến thể, hình ảnh ·
 quản lý đơn hàng theo luồng trạng thái · khuyến mãi · thống kê doanh thu · Web API `/api/products`.
 

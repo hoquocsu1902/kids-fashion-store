@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -10,7 +10,7 @@ namespace KidsFashionStore.Controllers
 {
     public class ProductController : BaseController
     {
-        private const int PageSize = 8;
+        private const int PageSize = 12;
 
         // Khoảng giá cho bộ lọc: khóa trên URL -> (từ, đến). Tính theo giá SAU khuyến mãi.
         public static readonly Dictionary<string, Tuple<decimal?, decimal?, string>> PriceRanges =
@@ -99,7 +99,8 @@ namespace KidsFashionStore.Controllers
                 Sort = sort,
                 Page = page,
                 TotalPages = totalPages,
-                TotalItems = all.Count
+                TotalItems = all.Count,
+                Categories = BuildCategoryTree()
             };
             ViewBag.Title = title;
             return View(model);
@@ -111,7 +112,7 @@ namespace KidsFashionStore.Controllers
             if (!id.HasValue) return NotFoundView();
             int productId = id.Value;
 
-            var p = db.Products.Include(x => x.Category)
+            var p = db.Products.Include(x => x.Category.Category1)
                                .Include(x => x.ProductVariants)
                                .Include(x => x.ProductImages)
                                .Include(x => x.Promotions)
@@ -153,6 +154,8 @@ namespace KidsFashionStore.Controllers
                 ProductName = p.ProductName,
                 CategoryId = p.CategoryId,
                 CategoryName = p.Category.CategoryName,
+                ParentCategoryId = p.Category.ParentId,
+                ParentCategoryName = p.Category.Category1 != null ? p.Category.Category1.CategoryName : null,
                 Description = p.Description,
                 Gender = p.Gender,
                 Price = p.Price,

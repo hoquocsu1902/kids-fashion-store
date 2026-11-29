@@ -1,70 +1,155 @@
 @model KidsFashionStore.Models.ViewModels.ProductListViewModel
 @using KidsFashionStore.Controllers
-
-<h2 class="section-title">@Model.Title <small class="text-muted">(@Model.TotalItems sản phẩm)</small></h2>
-
-<form class="filter-bar" method="get" action="@Url.Action("Index", "Product")">
-    @if (Model.CategoryId.HasValue)
-    {
-        <input type="hidden" name="categoryId" value="@Model.CategoryId" />
-    }
-    <input type="text" name="keyword" value="@Model.Keyword" placeholder="Tên sản phẩm (gõ có dấu hoặc không dấu)..." />
-    <span class="filter-group">
-        <label><input type="radio" name="gender" value="" checked="@(string.IsNullOrEmpty(Model.Gender))" /> Tất cả</label>
-        <label><input type="radio" name="gender" value="Boy" checked="@(Model.Gender == "Boy")" /> Bé trai</label>
-        <label><input type="radio" name="gender" value="Girl" checked="@(Model.Gender == "Girl")" /> Bé gái</label>
-    </span>
-    <select name="price" aria-label="Khoảng giá">
-        <option value="" selected="@(string.IsNullOrEmpty(Model.Price))">Mọi mức giá</option>
-        @foreach (var r in ProductController.PriceRanges)
-        {
-            <option value="@r.Key" selected="@(Model.Price == r.Key)">@r.Value.Item3</option>
-        }
-    </select>
-    <select name="sort" aria-label="Sắp xếp">
-        <option value="newest" selected="@(Model.Sort == "newest")">Mới nhất</option>
-        <option value="price_asc" selected="@(Model.Sort == "price_asc")">Giá tăng dần</option>
-        <option value="price_desc" selected="@(Model.Sort == "price_desc")">Giá giảm dần</option>
-        <option value="name_asc" selected="@(Model.Sort == "name_asc")">Tên A–Z</option>
-        <option value="sale" selected="@(Model.Sort == "sale")">Giảm giá nhiều</option>
-    </select>
-    <button type="submit" class="btn-kid">Lọc</button>
-    @if (!string.IsNullOrEmpty(Model.Keyword) || !string.IsNullOrEmpty(Model.Gender) || !string.IsNullOrEmpty(Model.Price))
-    {
-        <a href="@Url.Action("Index", "Product", new { categoryId = Model.CategoryId })">Xóa bộ lọc</a>
-    }
-</form>
-
-@if (!Model.Products.Any())
-{
-    <div class="box empty">
-        <p>Không tìm thấy sản phẩm phù hợp.</p>
-        <a class="btn-kid" href="@Url.Action("Index", "Product")">Xem tất cả sản phẩm</a>
-    </div>
+@using KidsFashionStore.Helpers
+@{
+    var hasFilter = !string.IsNullOrEmpty(Model.Keyword) || !string.IsNullOrEmpty(Model.Gender) || !string.IsNullOrEmpty(Model.Price);
+    Func<int?, string> catUrl = id => Url.Action("Index", "Product", new { categoryId = id, keyword = Model.Keyword, gender = Model.Gender, price = Model.Price, sort = Model.Sort });
+    var genderLabels = new Dictionary<string, string> { { "Boy", "Bé trai" }, { "Girl", "Bé gái" }, { "Unisex", "Unisex" } };
 }
-else
-{
-    <div class="product-grid">
-        @foreach (var p in Model.Products)
-        {
-            @Html.Partial("_ProductCard", p)
-        }
-    </div>
-}
+<div class="breadcrumb-kid">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    <span>@Model.Title</span>
+</div>
 
-@if (Model.TotalPages > 1)
-{
-    <div class="pager">
-        @for (int i = 1; i <= Model.TotalPages; i++)
-        {
-            if (i == Model.Page)
+<div class="shop-layout">
+    <aside>
+        <form class="filters" method="get" action="@Url.Action("Index", "Product")">
+            @if (Model.CategoryId.HasValue)
             {
-                <span class="current">@i</span>
+                <input type="hidden" name="categoryId" value="@Model.CategoryId" />
             }
-            else
+            <input type="hidden" name="sort" value="@Model.Sort" />
+
+            <div class="filter-block">
+                <h6>Danh mục</h6>
+                <ul class="cat-tree">
+                    <li><a class="@(Model.CategoryId == null ? "active" : "")" href="@catUrl(null)">Tất cả sản phẩm</a></li>
+                    @foreach (var parent in Model.Categories)
+                    {
+                        <li>
+                            <a class="@(Model.CategoryId == parent.CategoryId ? "active" : "")" href="@catUrl(parent.CategoryId)">@parent.CategoryName</a>
+                            @if (parent.Children.Any())
+                            {
+                                <ul>
+                                    @foreach (var child in parent.Children)
+                                    {
+                                        <li><a class="@(Model.CategoryId == child.CategoryId ? "active" : "")" href="@catUrl(child.CategoryId)">@child.CategoryName</a></li>
+                                    }
+                                </ul>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="filter-block">
+                <h6>Từ khóa</h6>
+                <input type="text" name="keyword" class="form-control" value="@Model.Keyword" placeholder="Gõ có dấu hoặc không dấu" />
+            </div>
+
+            <div class="filter-block">
+                <h6>Dành cho</h6>
+                <label class="opt"><input type="radio" name="gender" value="" checked="@(string.IsNullOrEmpty(Model.Gender))" /> Tất cả</label>
+                <label class="opt"><input type="radio" name="gender" value="Boy" checked="@(Model.Gender == "Boy")" /> Bé trai</label>
+                <label class="opt"><input type="radio" name="gender" value="Girl" checked="@(Model.Gender == "Girl")" /> Bé gái</label>
+                <label class="opt"><input type="radio" name="gender" value="Unisex" checked="@(Model.Gender == "Unisex")" /> Unisex</label>
+            </div>
+
+            <div class="filter-block">
+                <h6>Khoảng giá</h6>
+                <label class="opt"><input type="radio" name="price" value="" checked="@(string.IsNullOrEmpty(Model.Price))" /> Mọi mức giá</label>
+                @foreach (var r in ProductController.PriceRanges)
+                {
+                    <label class="opt"><input type="radio" name="price" value="@r.Key" checked="@(Model.Price == r.Key)" /> @r.Value.Item3</label>
+                }
+            </div>
+
+            <button type="submit" class="btn-kid">@Icon.Get("filter") Áp dụng bộ lọc</button>
+            @if (hasFilter)
             {
-                <a href="@Url.Action("Index", "Product", new { categoryId = Model.CategoryId, keyword = Model.Keyword, gender = Model.Gender, price = Model.Price, sort = Model.Sort, page = i })">@i</a>
+                <a class="clear" href="@Url.Action("Index", "Product", new { categoryId = Model.CategoryId })">Xóa bộ lọc</a>
             }
+        </form>
+    </aside>
+
+    <section>
+        <div class="shop-toolbar">
+            <div>
+                <h1 class="page-title">@Model.Title</h1>
+                <span class="count">@Model.TotalItems sản phẩm</span>
+            </div>
+            <form method="get" action="@Url.Action("Index", "Product")">
+                @if (Model.CategoryId.HasValue)
+                {
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                }
+                <input type="hidden" name="keyword" value="@Model.Keyword" />
+                <input type="hidden" name="gender" value="@Model.Gender" />
+                <input type="hidden" name="price" value="@Model.Price" />
+                <label class="visually-hidden" for="sort">Sắp xếp</label>
+                <select id="sort" name="sort" onchange="this.form.submit()">
+                    <option value="newest" selected="@(Model.Sort == "newest")">Mới nhất</option>
+                    <option value="sale" selected="@(Model.Sort == "sale")">Giảm giá nhiều</option>
+                    <option value="price_asc" selected="@(Model.Sort == "price_asc")">Giá tăng dần</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Giá giảm dần</option>
+                    <option value="name_asc" selected="@(Model.Sort == "name_asc")">Tên A – Z</option>
+                </select>
+                <noscript><button type="submit" class="btn-ghost">Sắp xếp</button></noscript>
+            </form>
+        </div>
+
+        @if (hasFilter)
+        {
+            <div class="active-filters">
+                @if (!string.IsNullOrEmpty(Model.Keyword))
+                {
+                    <span class="chip-filter">Từ khóa: @Model.Keyword</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.Gender))
+                {
+                    <span class="chip-filter">@genderLabels[Model.Gender]</span>
+                }
+                @if (!string.IsNullOrEmpty(Model.Price))
+                {
+                    <span class="chip-filter">@ProductController.PriceRanges[Model.Price].Item3</span>
+                }
+            </div>
         }
-    </div>
-}
+
+        @if (!Model.Products.Any())
+        {
+            <div class="box empty-state">
+                <div class="emoji">🧸</div>
+                <h4>Chưa có sản phẩm phù hợp</h4>
+                <p>Thử bỏ bớt bộ lọc hoặc tìm với từ khóa khác nhé.</p>
+                <a class="btn-kid" href="@Url.Action("Index", "Product")">Xem tất cả sản phẩm</a>
+            </div>
+        }
+        else
+        {
+            <div class="product-grid cols-3">
+                @foreach (var p in Model.Products)
+                {
+                    @Html.Partial("_ProductCard", p)
+                }
+            </div>
+        }
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Phân trang">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    if (i == Model.Page)
+                    {
+                        <span class="current">@i</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", "Product", new { categoryId = Model.CategoryId, keyword = Model.Keyword, gender = Model.Gender, price = Model.Price, sort = Model.Sort, page = i })">@i</a>
+                    }
+                }
+            </nav>
+        }
+    </section>
+</div>

@@ -3,10 +3,24 @@
 @{
     ViewBag.Title = "Đặt hàng thành công";
 }
-<div class="box text-center">
-    <h2 style="color:#2fbf71">Đặt hàng thành công!</h2>
-    <p>Mã đơn: <b>#@Model.OrderId</b> – Tổng tiền: <span class="price">@AdminFormat.Money(Model.TotalAmount)</span></p>
-    <p>Trạng thái: @OrderStatus.Label(Model.Status). Cửa hàng sẽ gọi số @Model.Phone để xác nhận.</p>
-    <a class="btn-kid" href="@Url.Action("Detail", "Order", new { id = Model.OrderId })">Xem chi tiết đơn</a>
-    <a class="ms-3" href="@Url.Action("Index", "Product")">Tiếp tục mua sắm</a>
+<div class="steps justify-content-center">
+    <span class="step done"><span class="num">✓</span> Giỏ hàng</span>
+    <span class="step-line"></span>
+    <span class="step done"><span class="num">✓</span> Thông tin nhận hàng</span>
+    <span class="step-line"></span>
+    <span class="step current"><span class="num">3</span> Hoàn tất</span>
+</div>
+<div class="box success-card">
+    <div class="success-icon">@Icon.Get("check")</div>
+    <h1 class="page-title">Đặt hàng thành công!</h1>
+    <p class="text-muted">Cảm ơn bạn đã mua sắm tại KidsFashion. Cửa hàng sẽ gọi số <b>@Model.Phone</b> để xác nhận đơn.</p>
+    <div class="order-meta">
+        <div><small>Mã đơn hàng</small><b>#@Model.OrderId</b></div>
+        <div><small>Tổng tiền</small><b class="price">@AdminFormat.Money(Model.TotalAmount)</b></div>
+        <div><small>Trạng thái</small><span class="@OrderStatus.CssClass(Model.Status)">@OrderStatus.Label(Model.Status)</span></div>
+    </div>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a class="btn-kid" href="@Url.Action("Detail", "Order", new { id = Model.OrderId })">Xem chi tiết đơn</a>
+        <a class="btn-outline-kid" href="@Url.Action("Index", "Product")">Tiếp tục mua sắm</a>
+    </div>
 </div>

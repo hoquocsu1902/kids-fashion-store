@@ -1,0 +1,20 @@
+@using KidsFashionStore.Helpers
+@{
+    var name = Session[SessionKeys.FullName] as string ?? "";
+    var user = Session[SessionKeys.Username] as string ?? "";
+    var tab = ViewBag.AccountTab as string;
+    var initial = name.Trim().Length > 0 ? name.Trim().Split(' ').Last().Substring(0, 1).ToUpper() : "?";
+}
+<aside class="box account-menu">
+    <div class="who">
+        <span class="avatar">@initial</span>
+        <div>
+            <div class="account-name">@name</div>
+            <div class="text-muted small">@@@user</div>
+        </div>
+    </div>
+    <a class="@(tab == "profile" ? "active" : "")" href="@Url.Action("Profile", "Account")">@Icon.Get("user") Thông tin cá nhân</a>
+    <a class="@(tab == "orders" ? "active" : "")" href="@Url.Action("History", "Order")">@Icon.Get("package") Đơn hàng của tôi</a>
+    <a class="@(tab == "password" ? "active" : "")" href="@Url.Action("ChangePassword", "Account")">@Icon.Get("lock") Đổi mật khẩu</a>
+    <a href="@Url.Action("Logout", "Account")">@Icon.Get("logout") Đăng xuất</a>
+</aside>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -139,7 +139,8 @@ namespace KidsFashionStore.Controllers
                 return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("History", "Order") });
 
             int userId = CurrentUserId.Value;
-            var orders = db.Orders.Where(o => o.UserId == userId)
+            var orders = db.Orders.Include(o => o.OrderDetails.Select(d => d.ProductVariant.Product))
+                                  .Where(o => o.UserId == userId)
                                   .OrderByDescending(o => o.OrderDate)
                                   .ToList();
             ViewBag.Title = "Đơn hàng của tôi";

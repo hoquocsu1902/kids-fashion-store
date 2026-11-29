@@ -2,27 +2,31 @@
 @{
     ViewBag.Title = "Đăng nhập";
 }
-<div class="box form-narrow">
-    <h2 class="section-title">Đăng nhập</h2>
-    @using (Html.BeginForm("Login", "Account", FormMethod.Post))
-    {
-        @Html.AntiForgeryToken()
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        @Html.HiddenFor(m => m.ReturnUrl)
+<div class="auth-wrap">
+    @Html.Partial("_AuthArt")
+    <div class="auth-form">
+        <h1>Chào mừng trở lại 👋</h1>
+        <p class="sub">Đăng nhập tài khoản KidsFashion của bạn</p>
+        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+            @Html.HiddenFor(m => m.ReturnUrl)
 
-        <div class="mb-3">
-            @Html.LabelFor(m => m.Username, new { @class = "form-label" })
-            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", autofocus = "autofocus" })
-            @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
-        </div>
-        <div class="mb-3">
-            @Html.LabelFor(m => m.Password, new { @class = "form-label" })
-            @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
-            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
-        </div>
-        <button type="submit" class="btn-kid w-100">Đăng nhập</button>
-        <p class="mt-3 text-center">Chưa có tài khoản? @Html.ActionLink("Đăng ký ngay", "Register")</p>
-    }
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Username, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Username, new { @class = "form-control", autofocus = "autofocus", autocomplete = "username" })
+                @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+                @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+            </div>
+            <button type="submit" class="btn-kid btn-lg btn-block">Đăng nhập</button>
+            <p class="switch">Chưa có tài khoản? @Html.ActionLink("Đăng ký ngay", "Register")</p>
+        }
+    </div>
 </div>
 
 @section scripts {

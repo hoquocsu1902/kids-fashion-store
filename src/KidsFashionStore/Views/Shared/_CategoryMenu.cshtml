@@ -1,14 +1,21 @@
 @model List<KidsFashionStore.Models.ViewModels.CategoryMenuItem>
+@using KidsFashionStore.Helpers
 <ul class="menu">
     <li><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
-    <li><a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a></li>
     @foreach (var parent in Model)
     {
-        <li class="has-sub">
-            <a href="@Url.Action("Index", "Product", new { categoryId = parent.CategoryId })">@parent.CategoryName ▾</a>
+        <li class="@(parent.Children.Any() ? "has-sub" : "")">
+            <a href="@Url.Action("Index", "Product", new { categoryId = parent.CategoryId })">
+                @parent.CategoryName
+                @if (parent.Children.Any())
+                {
+                    @Icon.Get("chevron", "caret")
+                }
+            </a>
             @if (parent.Children.Any())
             {
                 <ul class="submenu">
+                    <li><a href="@Url.Action("Index", "Product", new { categoryId = parent.CategoryId })"><b>Xem tất cả</b></a></li>
                     @foreach (var child in parent.Children)
                     {
                         <li><a href="@Url.Action("Index", "Product", new { categoryId = child.CategoryId })">@child.CategoryName</a></li>
@@ -17,4 +24,6 @@
             }
         </li>
     }
+    <li><a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a></li>
+    <li class="menu-hot"><a href="@Url.Action("Index", "Product", new { sort = "sale" })">Khuyến mãi</a></li>
 </ul>
