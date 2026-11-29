@@ -1,0 +1,12 @@
+@model KidsFashionStore.Models.Order
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+<div class="box text-center">
+    <h2 style="color:#2fbf71">Đặt hàng thành công!</h2>
+    <p>Mã đơn: <b>#@Model.OrderId</b> – Tổng tiền: <span class="price">@AdminFormat.Money(Model.TotalAmount)</span></p>
+    <p>Trạng thái: @OrderStatus.Label(Model.Status). Cửa hàng sẽ gọi số @Model.Phone để xác nhận.</p>
+    <a class="btn-kid" href="@Url.Action("Detail", "Order", new { id = Model.OrderId })">Xem chi tiết đơn</a>
+    <a class="ms-3" href="@Url.Action("Index", "Product")">Tiếp tục mua sắm</a>
+</div>
