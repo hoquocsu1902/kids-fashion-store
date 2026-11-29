@@ -1,4 +1,4 @@
-﻿@using KidsFashionStore.Helpers
+@using KidsFashionStore.Helpers
 @{
     var fullName = Session[SessionKeys.FullName] as string;
     var role = Session[SessionKeys.Role] as string;
@@ -16,114 +16,140 @@
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <div class="topbar">
-        <div class="container">
-            <span>🎁 Miễn phí giao hàng toàn quốc · Thanh toán khi nhận hàng · Đổi size trong 7 ngày</span>
-            <span class="tb-right">@Icon.Get("phone") Hotline <a href="tel:0900000001">0900 000 001</a></span>
-        </div>
+  <div class="topbar">
+    <div class="container">
+      <span>🎁 Miễn phí giao hàng toàn quốc · Thanh toán khi nhận hàng · Đổi size trong 7 ngày</span>
+      <span class="tb-right">@Icon.Get("phone") Hotline <a href="tel:0900000001">0900 000 001</a></span>
     </div>
-    <header class="site-header">
-        <div class="container header-main">
-            <a class="brand" href="@Url.Action("Index", "Home")" aria-label="KidsFashion - Trang chủ">
-                <span class="brand-mark">K</span>
-                <span class="brand-text">Kids<b>Fashion</b></span>
+  </div>
+  <header class="site-header">
+    <div class="container header-main">
+      <a class="brand" href="@Url.Action("Index", "Home")" aria-label="KidsFashion - Trang chủ">
+        <span class="brand-mark">K</span>
+        <span class="brand-text">Kids<b>Fashion</b></span>
+      </a>
+      <form class="search" action="@Url.Action("Index", "Product")" method="get" role="search">
+        @Icon.Get("search")
+        <input type="text" name="keyword" value="@Request.QueryString["keyword"]" placeholder="Tìm áo thun, váy đầm, body sơ sinh..." aria-label="Tìm sản phẩm" />
+        <button type="submit">Tìm</button>
+      </form>
+      <div class="header-icons">
+        @if (fullName != null)
+        {
+          <div class="account-dd">
+            <a class="icon-link" href="@Url.Action("Profile", "Account")">
+              @Icon.Get("user")
+              <span class="label"><small>Xin chào</small>@firstName</span>
             </a>
-            <form class="search" action="@Url.Action("Index", "Product")" method="get" role="search">
-                @Icon.Get("search")
-                <input type="text" name="keyword" value="@Request.QueryString["keyword"]" placeholder="Tìm áo thun, váy đầm, body sơ sinh..." aria-label="Tìm sản phẩm" />
-                <button type="submit">Tìm</button>
-            </form>
-            <div class="header-icons">
-                @if (fullName != null)
-                {
-                    <div class="account-dd">
-                        <a class="icon-link" href="@Url.Action("Profile", "Account")">
-                            @Icon.Get("user")
-                            <span class="label"><small>Xin chào</small>@firstName</span>
-                        </a>
-                        <div class="dd-menu">
-                            <a href="@Url.Action("Profile", "Account")">Tài khoản của tôi</a>
-                            <a href="@Url.Action("History", "Order")">Đơn hàng của tôi</a>
-                            <a href="@Url.Action("ChangePassword", "Account")">Đổi mật khẩu</a>
-                            @if (role == "Admin")
-                            {
-                                <a href="@Url.Action("Index", "Admin")">Trang quản trị</a>
-                            }
-                            <hr />
-                            <a href="@Url.Action("Logout", "Account")">Đăng xuất</a>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <a class="icon-link" href="@Url.Action("Login", "Account")">
-                        @Icon.Get("user")
-                        <span class="label"><small>Tài khoản</small>Đăng nhập</span>
-                    </a>
-                }
-                <a class="icon-link" href="@Url.Action("Index", "Cart")">
-                    <span class="ico-wrap">
-                        @Icon.Get("cart")
-                        @if (cartCount > 0)
-                        {
-                            <span class="cart-count">@cartCount</span>
-                        }
-                    </span>
-                    <span class="label"><small>Giỏ hàng</small>@cartCount món</span>
-                </a>
+            <div class="dd-menu">
+              <a href="@Url.Action("Profile", "Account")">Tài khoản của tôi</a>
+              <a href="@Url.Action("History", "Order")">Đơn hàng của tôi</a>
+              <a href="@Url.Action("ChangePassword", "Account")">Đổi mật khẩu</a>
+              @if (role == "Admin")
+              {
+                <a href="@Url.Action("Index", "Admin")">Trang quản trị</a>
+              }
+              <hr />
+              <a href="@Url.Action("Logout", "Account")">Đăng xuất</a>
             </div>
-        </div>
-        <nav class="main-nav" aria-label="Danh mục sản phẩm">
-            <div class="container">
-                @Html.Action("CategoryMenu", "Home")
-            </div>
-        </nav>
-    </header>
-
-    <main class="container site-main">
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success">@TempData["Success"]</div>
+          </div>
         }
-        @if (TempData["Error"] != null)
+        else
         {
-            <div class="alert alert-danger">@TempData["Error"]</div>
+          <a class="icon-link" href="@Url.Action("Login", "Account")">
+            @Icon.Get("user")
+            <span class="label"><small>Tài khoản</small>Đăng nhập</span>
+          </a>
         }
-        @RenderBody()
-    </main>
+        <a class="icon-link" href="@Url.Action("Index", "Cart")">
+          <span class="ico-wrap">
+            @Icon.Get("cart")
+            @if (cartCount > 0)
+            {
+              <span class="cart-count">@cartCount</span>
+            }
+          </span>
+          <span class="label"><small>Giỏ hàng</small>@cartCount món</span>
+        </a>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Danh mục sản phẩm">
+      <div class="container">
+        @Html.Action("CategoryMenu", "Home")
+      </div>
+    </nav>
+  </header>
 
-    <footer class="site-footer">
-        <div class="container footer-cols">
-            <div>
-                <a class="brand" href="@Url.Action("Index", "Home")">
-                    <span class="brand-mark">K</span>
-                    <span class="brand-text">Kids<b>Fashion</b></span>
-                </a>
-                <p>Thời trang trẻ em cotton mềm mại, an toàn cho bé từ sơ sinh đến 10 tuổi. Thanh toán khi nhận hàng, đổi size dễ dàng.</p>
-            </div>
-            <div>
-                <h6>Mua sắm</h6>
-                <a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a>
-                <a href="@Url.Action("Index", "Product", new { gender = "Boy" })">Cho bé trai</a>
-                <a href="@Url.Action("Index", "Product", new { gender = "Girl" })">Cho bé gái</a>
-                <a href="@Url.Action("Index", "Product", new { sort = "sale" })">Đang khuyến mãi</a>
-            </div>
-            <div>
-                <h6>Hỗ trợ</h6>
-                <a href="@Url.Action("Index", "Cart")">Giỏ hàng</a>
-                <a href="@Url.Action("History", "Order")">Tra cứu đơn hàng</a>
-                <a href="@Url.Action("Profile", "Account")">Tài khoản</a>
-            </div>
-            <div>
-                <h6>Liên hệ</h6>
-                <p class="mt-0">Cửa hàng demo – TP. Hồ Chí Minh<br />Hotline: 0900 000 001<br />Email: admin@kidsfashion.vn<br />Mở cửa 8:00 – 21:00 mỗi ngày</p>
-            </div>
-        </div>
-        <div class="footer-bottom">&copy; @DateTime.Now.Year KidsFashion – Đồ án Lập trình Web, Khoa CNTT – HUIT</div>
-    </footer>
+  <main class="container site-main">
+    @if (TempData["Success"] != null)
+    {
+      <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+      <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+    @RenderBody()
+  </main>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
-    @RenderSection("scripts", required: false)
+  <footer class="site-footer">
+    <div class="container footer-cols">
+      <div>
+        <a class="brand" href="@Url.Action("Index", "Home")">
+          <span class="brand-mark">K</span>
+          <span class="brand-text">Kids<b>Fashion</b></span>
+        </a>
+        <p>Thời trang trẻ em cotton mềm mại, an toàn cho bé từ sơ sinh đến 10 tuổi. Thanh toán khi nhận hàng, đổi size dễ dàng.</p>
+      </div>
+      <div>
+        <h6>Mua sắm</h6>
+        <a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a>
+        <a href="@Url.Action("Index", "Product", new { gender = "Boy" })">Cho bé trai</a>
+        <a href="@Url.Action("Index", "Product", new { gender = "Girl" })">Cho bé gái</a>
+        <a href="@Url.Action("Index", "Product", new { sort = "sale" })">Đang khuyến mãi</a>
+      </div>
+      <div>
+        <h6>Hỗ trợ</h6>
+        <a href="@Url.Action("Index", "Cart")">Giỏ hàng</a>
+        <a href="@Url.Action("History", "Order")">Tra cứu đơn hàng</a>
+        <a href="@Url.Action("Profile", "Account")">Tài khoản</a>
+      </div>
+      <div>
+        <h6>Liên hệ</h6>
+        <p class="mt-0">Cửa hàng demo – TP. Hồ Chí Minh<br />Hotline: 0900 000 001<br />Email: admin@kidsfashion.vn<br />Mở cửa 8:00 – 21:00 mỗi ngày</p>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; @DateTime.Now.Year KidsFashion – Đồ án Lập trình Web, Khoa CNTT – HUIT</div>
+  </footer>
+
+  @Scripts.Render("~/bundles/jquery")
+  @Scripts.Render("~/bundles/bootstrap")
+  @RenderSection("scripts", required: false)
+  <button type="button" id="backToTop" class="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang">↑</button>
+  <script>
+            (function () {
+                var btn = document.getElementById("backToTop");
+                if (btn) {
+                    window.addEventListener("scroll", function () {
+                        if (btn) btn.classList.toggle("show", window.scrollY > 300);
+                    });
+                    btn.addEventListener("click", function () {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                }
+                document.querySelectorAll(".pw-toggle").forEach(function (t) {
+                    t.addEventListener("click", function () {
+                        var inp = t.parentElement ? t.parentElement.querySelector("input") : null;
+                        if (!inp) return;
+                        var isPw = inp.type === "password";
+                        inp.type = isPw ? "text" : "password";
+                        t.textContent = isPw ? "Ẩn" : "Hiện";
+                    });
+                });
+                document.querySelectorAll(".site-main > .alert-success").forEach(function (el) {
+                    setTimeout(function () { el.setAttribute("style", "display:none"); }, 4000);
+                });
+            })();
+  </script>
 </body>
 </html>
