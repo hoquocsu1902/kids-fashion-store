@@ -30,7 +30,7 @@
         <div class="admin-main">
             <div class="admin-top">
                 <h1>@ViewBag.Title</h1>
-                <span class="muted">Quản trị viên</span>
+                <span class="muted">@(Session["FullName"] ?? "Quản trị viên")</span>
             </div>
             <div class="admin-content">
                 @if (TempData["Success"] != null)
