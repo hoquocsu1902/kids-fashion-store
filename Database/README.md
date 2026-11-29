@@ -22,15 +22,17 @@ sqlcmd -S .\SQLEXPRESS -E -i "Database\QL_ThoiTrangTreEm.sql"
 - **Chạy lại được nhiều lần**: database chỉ tạo nếu chưa có; các bảng bị drop theo thứ tự phụ thuộc
   rồi tạo lại và seed lại. Phù hợp khi cần reset dữ liệu demo.
 - Có đầy đủ **PK/FK, UNIQUE, CHECK, DEFAULT, INDEX**.
-- Dữ liệu mẫu: 3 users, 8 categories, 18 products, 54 variants, 36 images, 3 promotions, 5 orders.
+- Dữ liệu mẫu: 7 users, 10 categories (3 cha + 7 con), 41 products, 159 variants, 41 images, 4 promotions, 48 orders
+  (07–11/2026, đủ 5 trạng thái) để trang doanh thu có số liệu theo tháng.
 
 ## 3. Tài khoản demo (seed)
 
 | Vai trò | Username | Password | Ghi chú |
 |---|---|---|---|
 | Admin | `admin` | `admin123` | Role = Admin |
-| Khách hàng | `khachhang1` | `123456` | Có 3 đơn (Completed/Shipping/Cancelled) |
-| Khách hàng | `khachhang2` | `123456` | Có 2 đơn (Completed/Pending) |
+| Khách hàng | `khachhang1` | `123456` | Có đơn ở nhiều trạng thái |
+| Khách hàng | `khachhang2` | `123456` | Có đơn ở nhiều trạng thái |
+| Khách hàng | `lethuha`, `phamquocbao`, `vongocmai`, `dangminhkhoa` | `123456` | Khách hàng khác |
 
 Mật khẩu lưu dạng SHA-256 hex chữ hoa. SQL sinh bằng `CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'admin123'), 2)`.
 Code C# phải dùng đúng cách băm tương ứng:
@@ -63,9 +65,11 @@ public static string ToSha256(string input)
 
 ## 5. Ảnh sản phẩm
 
-Seed dùng đường dẫn tương đối `~/Content/images/products/<slug>-01.jpg` và `-02.jpg`
-(danh sách slug nằm trong script, mục 5.5). Cần copy file ảnh thật vào
-`src/KidsFashionStore/Content/images/products/` đúng tên.
+- 41 ảnh **chụp thật** đã cắt vuông 800×800 nằm sẵn trong `src/KidsFashionStore/Content/images/products/`
+  (tên file `<slug>-01.jpg`, khớp cột `MainImage` trong script).
+- Nguồn: bộ dữ liệu **Clothing dataset** của Alexey Grigorev, giấy phép **CC0 1.0 (public domain)** –
+  https://github.com/alexeygrigorev/clothing-dataset (chỉ chọn ảnh quần áo trẻ em, bỏ ảnh có nhân vật bản quyền).
+- Admin upload thêm ảnh ở trang Quản lý sản phẩm; file lưu cùng thư mục.
 
 ## 6. Quy trình đổi schema
 
