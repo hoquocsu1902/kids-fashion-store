@@ -1,0 +1,65 @@
+@model KidsFashionStore.Models.ViewModels.CheckoutViewModel
+@using KidsFashionStore.Helpers
+@using KidsFashionStore.Models.Cart
+@{
+    ViewBag.Title = "Đặt hàng";
+    var cart = (List<CartItem>)ViewBag.Cart;
+}
+<h2 class="section-title">Xác nhận đặt hàng</h2>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="box">
+            <h5>Thông tin nhận hàng</h5>
+            @using (Html.BeginForm("Checkout", "Order", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.ReceiverName, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.ReceiverName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.ReceiverName, "", new { @class = "text-danger" })
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.ShippingAddress, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control", rows = 2 })
+                    @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
+                </div>
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Note, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = 2 })
+                    @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger" })
+                </div>
+                <p>Thanh toán: <b>Khi nhận hàng (COD)</b></p>
+                <button type="submit" class="btn-kid w-100">Đồng ý đặt hàng</button>
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="box">
+            <h5>Đơn hàng (@(cart.Sum(i => i.Quantity)) sản phẩm)</h5>
+            <table class="table">
+                @foreach (var i in cart)
+                {
+                    <tr>
+                        <td>@i.ProductName<br /><small class="text-muted">Size @i.Size – @i.Color × @i.Quantity</small></td>
+                        <td class="text-end">@AdminFormat.Money(i.Total)</td>
+                    </tr>
+                }
+                <tr>
+                    <th>Tổng cộng</th>
+                    <th class="text-end price">@AdminFormat.Money((decimal)ViewBag.Total)</th>
+                </tr>
+            </table>
+            <a href="@Url.Action("Index", "Cart")">← Sửa giỏ hàng</a>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
