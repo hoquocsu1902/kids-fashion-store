@@ -1,7 +1,7 @@
 # src/ — Solution ASP.NET MVC 5
 
-Thư mục này chứa solution Visual Studio của dự án. **Solution chưa được tạo** vì cần Visual Studio trên Windows
-(macOS/Linux không build được .NET Framework).
+Thư mục này chứa solution Visual Studio của dự án. Solution đã được tạo (`KidsFashionStore/KidsFashionStore.sln`, .NET Framework 4.8, MVC 5 + Web API, EF6 Database First).
+Cần Visual Studio trên Windows để build (macOS/Linux không build được .NET Framework).
 
 ## Việc cần làm (Tuần 3 — Sử chính, cả nhóm hỗ trợ)
 

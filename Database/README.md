@@ -51,12 +51,14 @@ public static string ToSha256(string input)
 ```xml
 <connectionStrings>
   <add name="QL_ThoiTrangTreEmEntities"
-       connectionString="Data Source=.;Initial Catalog=QL_ThoiTrangTreEm;Integrated Security=True"
-       providerName="System.Data.SqlClient" />
+       connectionString="metadata=res://*/Models.QL_ThoiTrangTreEm.csdl|res://*/Models.QL_ThoiTrangTreEm.ssdl|res://*/Models.QL_ThoiTrangTreEm.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=.;initial catalog=QL_ThoiTrangTreEm;integrated security=True;trustservercertificate=True;MultipleActiveResultSets=True;App=EntityFramework&quot;"
+       providerName="System.Data.EntityClient" />
 </connectionStrings>
 ```
 
-- SQL Server Express: `Data Source=.\SQLEXPRESS`.
+- SQL Server Express: đổi `data source=.` thành `data source=.\SQLEXPRESS`.
+- Đây là chuỗi kết nối **EF Database First** (dạng `metadata=res://...`). Không thay bằng chuỗi `System.Data.SqlClient` thường, nếu không sẽ lỗi `UnintentionalCodeFirstException`.
+
 - **Không** commit connection string có mật khẩu thật / tài khoản cá nhân lên repo public.
 
 ## 5. Ảnh sản phẩm
