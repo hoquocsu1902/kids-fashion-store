@@ -142,10 +142,16 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\CartSession.cs" />
+    <Compile Include="Helpers\PasswordHelper.cs" />
+    <Compile Include="Helpers\PriceHelper.cs" />
+    <Compile Include="Helpers\SessionKeys.cs" />
+    <Compile Include="Models\Cart\Cart\CartItem.cs" />
     <Compile Include="Models\Category.cs">
       <DependentUpon>QL_ThoiTrangTreEm.tt</DependentUpon>
     </Compile>
@@ -185,6 +191,7 @@
     <Compile Include="Models\User.cs">
       <DependentUpon>QL_ThoiTrangTreEm.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\ViewModels\CategoryMenuItem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -259,9 +266,6 @@
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Content\images\products\" />
-    <Folder Include="Helpers\" />
-    <Folder Include="Models\Cart\" />
-    <Folder Include="Models\ViewModels\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
