@@ -1,4 +1,4 @@
-﻿@model KidsFashionStore.Models.ViewModels.LoginViewModel
+@model KidsFashionStore.Models.ViewModels.LoginViewModel
 @{
     ViewBag.Title = "Đăng nhập";
 }
@@ -20,7 +20,10 @@
             </div>
             <div class="mb-3">
                 @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+              <div class="pw-wrap">
                 @Html.PasswordFor(m => m.Password, new { @class = "form-control", autocomplete = "current-password" })
+                <button type="button" class="pw-toggle">Hiện</button>
+              </div>
                 @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
             </div>
             <button type="submit" class="btn-kid btn-lg btn-block">Đăng nhập</button>
