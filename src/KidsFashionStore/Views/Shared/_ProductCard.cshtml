@@ -1,0 +1,26 @@
+@model KidsFashionStore.Models.ViewModels.ProductCardViewModel
+@using KidsFashionStore.Helpers
+@{
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var img = string.IsNullOrEmpty(Model.MainImage) ? noImg : Url.Content(Model.MainImage);
+    var link = Url.Action("Detail", "Product", new { id = Model.ProductId });
+}
+<div class="product-card">
+    @if (Model.DiscountPercent > 0)
+    {
+        <span class="sale-badge">-@(Model.DiscountPercent)%</span>
+    }
+    <a href="@link">
+        <img src="@img" alt="@Model.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+    </a>
+    <div class="info">
+        <a class="name" href="@link">@Model.ProductName</a>
+        <div>
+            <span class="price">@AdminFormat.Money(Model.FinalPrice)</span>
+            @if (Model.DiscountPercent > 0)
+            {
+                <span class="old-price">@AdminFormat.Money(Model.Price)</span>
+            }
+        </div>
+    </div>
+</div>

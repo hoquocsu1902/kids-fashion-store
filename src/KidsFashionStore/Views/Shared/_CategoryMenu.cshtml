@@ -1,0 +1,20 @@
+@model List<KidsFashionStore.Models.ViewModels.CategoryMenuItem>
+<ul class="menu">
+    <li><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+    <li><a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a></li>
+    @foreach (var parent in Model)
+    {
+        <li class="has-sub">
+            <a href="@Url.Action("Index", "Product", new { categoryId = parent.CategoryId })">@parent.CategoryName ▾</a>
+            @if (parent.Children.Any())
+            {
+                <ul class="submenu">
+                    @foreach (var child in parent.Children)
+                    {
+                        <li><a href="@Url.Action("Index", "Product", new { categoryId = child.CategoryId })">@child.CategoryName</a></li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>
