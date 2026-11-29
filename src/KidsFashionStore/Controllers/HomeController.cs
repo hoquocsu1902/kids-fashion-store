@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -13,10 +13,18 @@ namespace KidsFashionStore.Controllers
             return View();
         }
 
+        //public ActionResult About()
+        //{
+        //    ViewBag.Message = "Your application description page.";
+
+        //    return View();
+        //}
         public ActionResult About()
         {
-            ViewBag.Message = "Your application description page.";
-
+            using (var db = new KidsFashionStore.Models.QL_ThoiTrangTreEmEntities())
+            {
+                ViewBag.Message = "DB co " + db.Products.Count() + " san pham";
+            }
             return View();
         }
 
