@@ -1,10 +1,12 @@
 @{
     ViewBag.Title = "Không tìm thấy trang";
 }
-<div class="box text-center not-found">
+<div class="box not-found">
     <div class="code">404</div>
-    <h2>Không tìm thấy trang bạn cần</h2>
-    <p class="text-muted">Sản phẩm hoặc đơn hàng có thể đã bị xóa, hoặc đường dẫn chưa đúng.</p>
-    <a class="btn-kid" href="@Url.Action("Index", "Home")">Về trang chủ</a>
-    <a class="ms-3" href="@Url.Action("Index", "Product")">Xem tất cả sản phẩm</a>
+    <h2>Ối, không tìm thấy trang này</h2>
+    <p class="text-muted">Sản phẩm hoặc đơn hàng có thể đã ngừng bán, hoặc đường dẫn chưa đúng.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a class="btn-kid" href="@Url.Action("Index", "Home")">Về trang chủ</a>
+        <a class="btn-outline-kid" href="@Url.Action("Index", "Product")">Xem sản phẩm</a>
+    </div>
 </div>

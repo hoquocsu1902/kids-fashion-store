@@ -5,7 +5,13 @@
     var noImg = Url.Content("~/Content/images/no-image.png");
     var notes = ViewBag.Notes as List<string> ?? new List<string>();
 }
-<h2 class="section-title">Giỏ hàng của bạn</h2>
+<div class="steps">
+    <span class="step current"><span class="num">1</span> Giỏ hàng</span>
+    <span class="step-line"></span>
+    <span class="step"><span class="num">2</span> Thông tin nhận hàng</span>
+    <span class="step-line"></span>
+    <span class="step"><span class="num">3</span> Hoàn tất</span>
+</div>
 
 @foreach (var n in notes)
 {
@@ -14,71 +20,84 @@
 
 @if (!Model.Any())
 {
-    <div class="box empty">
-        <p>Giỏ hàng đang trống.</p>
+    <div class="box empty-state">
+        <div class="emoji">🛒</div>
+        <h4>Giỏ hàng đang trống</h4>
+        <p>Hãy chọn vài món xinh xắn cho bé nhé!</p>
         <a class="btn-kid" href="@Url.Action("Index", "Product")">Mua sắm ngay</a>
     </div>
 }
 else
 {
-    <div class="box">
-        <div class="table-responsive">
-            <table class="table align-middle table-cart">
-                <thead>
-                    <tr>
-                        <th>Sản phẩm</th>
-                        <th>Phân loại</th>
-                        <th>Đơn giá</th>
-                        <th style="width:200px">Số lượng</th>
-                        <th>Thành tiền</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
+    <div class="cart-layout">
+        <div class="box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h1 class="page-title" style="font-size:24px">Giỏ hàng (@ViewBag.TotalQuantity sản phẩm)</h1>
+                @using (Html.BeginForm("Clear", "Cart", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="link-danger" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa tất cả</button>
+                }
+            </div>
+            @foreach (var item in Model)
+            {
+                <div class="cart-item">
+                    <a href="@Url.Action("Detail", "Product", new { id = item.ProductId })">
+                        <img src="@(string.IsNullOrEmpty(item.Image) ? noImg : Url.Content(item.Image))" alt="@item.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+                    </a>
+                    <div>
+                        <a class="ci-name" href="@Url.Action("Detail", "Product", new { id = item.ProductId })">@item.ProductName</a>
+                        <div class="ci-variant">Size @item.Size · @item.Color · @AdminFormat.Money(item.UnitPrice)</div>
+                        @using (Html.BeginForm("Remove", "Cart", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="variantId" value="@item.VariantId" />
+                            <button type="submit" class="link-danger">Xóa</button>
+                        }
+                    </div>
+                    @using (Html.BeginForm("Update", "Cart", FormMethod.Post, new { @class = "qty-form" }))
                     {
-                        <tr>
-                            <td>
-                                <img src="@(string.IsNullOrEmpty(item.Image) ? noImg : Url.Content(item.Image))" alt="@item.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
-                                @Html.ActionLink(item.ProductName, "Detail", "Product", new { id = item.ProductId }, null)
-                            </td>
-                            <td>Size @item.Size – @item.Color</td>
-                            <td>@AdminFormat.Money(item.UnitPrice)</td>
-                            <td>
-                                @using (Html.BeginForm("Update", "Cart", FormMethod.Post, new { @class = "d-flex gap-1" }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="variantId" value="@item.VariantId" />
-                                    <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control" style="width:75px" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary">Cập nhật</button>
-                                }
-                            </td>
-                            <td><b>@AdminFormat.Money(item.Total)</b></td>
-                            <td>
-                                @using (Html.BeginForm("Remove", "Cart", FormMethod.Post))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="variantId" value="@item.VariantId" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                }
-                            </td>
-                        </tr>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="variantId" value="@item.VariantId" />
+                        <div class="qty-box">
+                            <button type="submit" class="qty-btn" name="quantity" value="@(item.Quantity - 1)" aria-label="Giảm" disabled="@(item.Quantity <= 1)">−</button>
+                            <input type="number" value="@item.Quantity" min="1" aria-label="Số lượng" data-qty />
+                            <button type="submit" class="qty-btn" name="quantity" value="@(item.Quantity + 1)" aria-label="Tăng">+</button>
+                        </div>
                     }
-                </tbody>
-            </table>
+                    <div class="ci-total">@AdminFormat.Money(item.Total)</div>
+                </div>
+            }
+            <a class="d-inline-block mt-3 fw-bold" href="@Url.Action("Index", "Product")">← Tiếp tục mua sắm</a>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            @using (Html.BeginForm("Clear", "Cart", FormMethod.Post))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-secondary" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa toàn bộ</button>
-            }
-            <div class="text-end">
-                <div>Tổng số lượng: <b>@ViewBag.TotalQuantity</b></div>
-                <div>Tổng tiền: <span class="price" style="font-size:22px">@AdminFormat.Money((decimal)ViewBag.TotalAmount)</span></div>
-                <a class="btn-kid mt-2 d-inline-block" href="@Url.Action("Checkout", "Order")">Tiến hành đặt hàng</a>
-            </div>
-        </div>
+        <aside class="box summary">
+            <h5>Tóm tắt đơn hàng</h5>
+            <div class="sum-row"><span>Tạm tính (@ViewBag.TotalQuantity sản phẩm)</span><b>@AdminFormat.Money((decimal)ViewBag.TotalAmount)</b></div>
+            <div class="sum-row"><span>Phí giao hàng</span><b style="color:var(--mint)">Miễn phí</b></div>
+            <div class="sum-row total"><span>Tổng cộng</span><span class="price">@AdminFormat.Money((decimal)ViewBag.TotalAmount)</span></div>
+            <a class="btn-kid btn-lg" href="@Url.Action("Checkout", "Order")">Tiến hành đặt hàng @Icon.Get("arrow")</a>
+            <div class="note">@Icon.Get("cash") Thanh toán khi nhận hàng (COD)</div>
+            <div class="note">@Icon.Get("refresh") Đổi size miễn phí trong 7 ngày</div>
+        </aside>
     </div>
+}
+
+@section scripts {
+    <script>
+        // Gõ số lượng trực tiếp rồi Enter / rời ô: gửi form cập nhật
+        document.querySelectorAll("input[data-qty]").forEach(function (inp) {
+            function send() {
+                var v = parseInt(inp.value, 10);
+                if (!v || v < 1) { inp.value = inp.defaultValue; return; }
+                if (String(v) === inp.defaultValue) return;
+                var h = document.createElement("input");
+                h.type = "hidden"; h.name = "quantity"; h.value = v;
+                inp.form.appendChild(h);
+                inp.form.submit();
+            }
+            inp.addEventListener("change", send);
+            inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); send(); } });
+        });
+    </script>
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using KidsFashionStore.Helpers;
@@ -46,6 +46,7 @@ namespace KidsFashionStore.Models.ViewModels
         public int Page { get; set; }
         public int TotalPages { get; set; }
         public int TotalItems { get; set; }
+        public List<CategoryMenuItem> Categories { get; set; }
     }
 
     public class VariantOption
@@ -62,6 +63,8 @@ namespace KidsFashionStore.Models.ViewModels
         public string ProductName { get; set; }
         public int CategoryId { get; set; }
         public string CategoryName { get; set; }
+        public int? ParentCategoryId { get; set; }
+        public string ParentCategoryName { get; set; }
         public string Description { get; set; }
         public string Gender { get; set; }
         public decimal Price { get; set; }

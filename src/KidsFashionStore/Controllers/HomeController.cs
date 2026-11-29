@@ -1,3 +1,4 @@
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -39,6 +40,21 @@ namespace KidsFashionStore.Controllers
                 .Where(t => t.ProductCount > 0)
                 .ToList();
 
+            // Số liệu và ảnh cho banner đầu trang
+            ViewBag.ProductCount = cards.Count;
+            ViewBag.CategoryCount = db.Categories.Count(c => c.IsActive && c.ParentId != null);
+            ViewBag.HeroProducts = cards.Where(c => c.InStock && !string.IsNullOrEmpty(c.MainImage))
+                                        .OrderByDescending(c => c.DiscountPercent)
+                                        .ThenByDescending(c => c.CreatedDate)
+                                        .Take(3).ToList();
+
+            // Chương trình khuyến mãi đang chạy có mức giảm cao nhất (null nếu không có)
+            var today = DateTime.Today;
+            ViewBag.ActivePromotion = db.Promotions
+                .Where(pr => pr.IsActive && pr.StartDate <= today && pr.EndDate >= today)
+                .OrderByDescending(pr => pr.DiscountPercent)
+                .FirstOrDefault();
+
             ViewBag.Title = "Trang chủ";
             return View();
         }
@@ -53,24 +69,7 @@ namespace KidsFashionStore.Controllers
         [ChildActionOnly]
         public ActionResult CategoryMenu()
         {
-            var all = db.Categories.Where(c => c.IsActive)
-                                   .OrderBy(c => c.CategoryName)
-                                   .ToList();
-
-            var model = all.Where(c => c.ParentId == null)
-                .Select(p => new CategoryMenuItem
-                {
-                    CategoryId = p.CategoryId,
-                    CategoryName = p.CategoryName,
-                    Children = all.Where(c => c.ParentId == p.CategoryId)
-                                  .Select(c => new CategoryMenuItem
-                                  {
-                                      CategoryId = c.CategoryId,
-                                      CategoryName = c.CategoryName,
-                                      Children = new List<CategoryMenuItem>()
-                                  }).ToList()
-                }).ToList();
-
+            var model = BuildCategoryTree();
             return PartialView("_CategoryMenu", model);
         }
     }
