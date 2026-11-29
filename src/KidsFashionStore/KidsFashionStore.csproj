@@ -151,7 +151,7 @@
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Helpers\PriceHelper.cs" />
     <Compile Include="Helpers\SessionKeys.cs" />
-    <Compile Include="Models\Cart\Cart\CartItem.cs" />
+    <Compile Include="Models\Cart\CartItem.cs" />
     <Compile Include="Models\Category.cs">
       <DependentUpon>QL_ThoiTrangTreEm.tt</DependentUpon>
     </Compile>
@@ -259,13 +259,10 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
-    <Content Include="Views\Home\About.cshtml" />
-    <Content Include="Views\Home\Contact.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Content\images\products\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
@@ -293,6 +290,138 @@
     <Content Include="Scripts\bootstrap.bundle.js.map" />
     <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.0.min.map" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AdminBaseController.cs" />
+    <Compile Include="Controllers\AdminCategoryController.cs" />
+    <Compile Include="Controllers\AdminController.cs" />
+    <Compile Include="Controllers\AdminOrderController.cs" />
+    <Compile Include="Controllers\AdminProductController.cs" />
+    <Compile Include="Controllers\CartController.cs" />
+    <Compile Include="Controllers\OrderController.cs" />
+    <Compile Include="Controllers\ProductApiController.cs" />
+    <Compile Include="Controllers\ProductController.cs" />
+    <Compile Include="Controllers\PromotionController.cs" />
+    <Compile Include="Controllers\ReportController.cs" />
+    <Compile Include="Filters\ApiKeyRequiredAttribute.cs" />
+    <Compile Include="Helpers\AdminFormat.cs" />
+    <Compile Include="Helpers\OrderStatus.cs" />
+    <Compile Include="Helpers\ProductImageStorage.cs" />
+    <Compile Include="Models\ViewModels\AccountViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\CategoryViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\CommonViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\OrderViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\ProductViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\PromotionViewModels.cs" />
+    <Compile Include="Models\ViewModels\Admin\ReportViewModels.cs" />
+    <Compile Include="Models\ViewModels\CheckoutViewModel.cs" />
+    <Compile Include="Models\ViewModels\ProductViewModels.cs" />
+    <Content Include="Content\admin.css" />
+    <Content Include="Content\images\no-image.png" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\AdminCategory\Create.cshtml" />
+    <Content Include="Views\AdminCategory\Delete.cshtml" />
+    <Content Include="Views\AdminCategory\Details.cshtml" />
+    <Content Include="Views\AdminCategory\Edit.cshtml" />
+    <Content Include="Views\AdminCategory\Index.cshtml" />
+    <Content Include="Views\AdminCategory\_Form.cshtml" />
+    <Content Include="Views\AdminOrder\Details.cshtml" />
+    <Content Include="Views\AdminOrder\Index.cshtml" />
+    <Content Include="Views\AdminProduct\Create.cshtml" />
+    <Content Include="Views\AdminProduct\Delete.cshtml" />
+    <Content Include="Views\AdminProduct\Details.cshtml" />
+    <Content Include="Views\AdminProduct\Edit.cshtml" />
+    <Content Include="Views\AdminProduct\Index.cshtml" />
+    <Content Include="Views\AdminProduct\_Form.cshtml" />
+    <Content Include="Views\Admin\Index.cshtml" />
+    <Content Include="Views\Cart\Index.cshtml" />
+    <Content Include="Views\Order\Checkout.cshtml" />
+    <Content Include="Views\Order\Detail.cshtml" />
+    <Content Include="Views\Order\History.cshtml" />
+    <Content Include="Views\Order\Success.cshtml" />
+    <Content Include="Views\Product\Detail.cshtml" />
+    <Content Include="Views\Product\Index.cshtml" />
+    <Content Include="Views\Promotion\Create.cshtml" />
+    <Content Include="Views\Promotion\Delete.cshtml" />
+    <Content Include="Views\Promotion\Edit.cshtml" />
+    <Content Include="Views\Promotion\Index.cshtml" />
+    <Content Include="Views\Promotion\_Form.cshtml" />
+    <Content Include="Views\Promotion\_PromotionScript.cshtml" />
+    <Content Include="Views\Report\Revenue.cshtml" />
+    <Content Include="Views\Shared\_AdminLayout.cshtml" />
+    <Content Include="Views\Shared\_AdminPager.cshtml" />
+    <Content Include="Views\Shared\_CategoryMenu.cshtml" />
+    <Content Include="Views\Shared\_ProductCard.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Helpers\TextHelper.cs" />
+    <Compile Include="Models\ViewModels\ProfileViewModels.cs" />
+    <Content Include="Views\Account\ChangePassword.cshtml" />
+    <Content Include="Views\Account\Profile.cshtml" />
+    <Content Include="Views\Shared\NotFound.cshtml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\images\products\ao-hai-day-be-gai-hoa-01.jpg" />
+    <Content Include="Content\images\products\ao-hoodie-hong-be-gai-01.jpg" />
+    <Content Include="Content\images\products\ao-khoac-bomber-be-trai-01.jpg" />
+    <Content Include="Content\images\products\ao-khoac-du-be-trai-01.jpg" />
+    <Content Include="Content\images\products\ao-khoac-jean-be-trai-01.jpg" />
+    <Content Include="Content\images\products\ao-khoac-ni-co-mu-be-trai-01.jpg" />
+    <Content Include="Content\images\products\ao-ni-hong-be-gai-01.jpg" />
+    <Content Include="Content\images\products\ao-polo-be-trai-xanh-duong-01.jpg" />
+    <Content Include="Content\images\products\ao-so-mi-be-trai-do-do-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-be-gai-in-buom-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-be-trai-ca-sau-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-be-trai-in-khung-long-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-be-trai-in-o-to-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-soc-be-trai-in-chim-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-tay-dai-be-gai-in-co-be-01.jpg" />
+    <Content Include="Content\images\products\ao-thun-tay-dai-be-trai-in-gau-01.jpg" />
+    <Content Include="Content\images\products\bo-lien-than-soc-so-sinh-01.jpg" />
+    <Content Include="Content\images\products\bo-romper-polo-soc-so-sinh-01.jpg" />
+    <Content Include="Content\images\products\body-cham-bi-so-sinh-01.jpg" />
+    <Content Include="Content\images\products\body-chip-so-sinh-hoa-tiet-01.jpg" />
+    <Content Include="Content\images\products\body-dai-tay-so-sinh-in-meo-01.jpg" />
+    <Content Include="Content\images\products\chan-vay-hoa-be-gai-01.jpg" />
+    <Content Include="Content\images\products\chan-vay-tutu-cam-be-gai-01.jpg" />
+    <Content Include="Content\images\products\chan-vay-xep-tang-caro-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-cham-bi-xanh-la-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-cong-chua-trang-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-hoa-nhi-do-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-hong-cham-bi-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-hong-dao-dinh-tim-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-vang-cham-bi-be-gai-01.jpg" />
+    <Content Include="Content\images\products\dam-voan-du-tiec-be-gai-01.jpg" />
+    <Content Include="Content\images\products\quan-jean-be-trai-01.jpg" />
+    <Content Include="Content\images\products\quan-jean-tui-hop-be-trai-01.jpg" />
+    <Content Include="Content\images\products\quan-jogger-be-trai-xam-01.jpg" />
+    <Content Include="Content\images\products\quan-kaki-be-trai-vang-01.jpg" />
+    <Content Include="Content\images\products\quan-legging-soc-be-gai-01.jpg" />
+    <Content Include="Content\images\products\quan-short-hoa-be-gai-01.jpg" />
+    <Content Include="Content\images\products\quan-short-jean-be-trai-01.jpg" />
+    <Content Include="Content\images\products\quan-short-kaki-be-trai-cam-01.jpg" />
+    <Content Include="Content\images\products\quan-short-soc-be-trai-01.jpg" />
+    <Content Include="Content\images\products\vay-tutu-xanh-ngoc-be-gai-01.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Helpers\Icon.cs" />
+    <Content Include="Content\fonts\Nunito-OFL.txt" />
+    <Content Include="Content\fonts\nunito-latin-400-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-600-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-700-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-800-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-ext-400-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-ext-600-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-ext-700-normal.woff2" />
+    <Content Include="Content\fonts\nunito-latin-ext-800-normal.woff2" />
+    <Content Include="Content\fonts\nunito-vietnamese-400-normal.woff2" />
+    <Content Include="Content\fonts\nunito-vietnamese-600-normal.woff2" />
+    <Content Include="Content\fonts\nunito-vietnamese-700-normal.woff2" />
+    <Content Include="Content\fonts\nunito-vietnamese-800-normal.woff2" />
+    <Content Include="Views\Shared\_AccountMenu.cshtml" />
+    <Content Include="Views\Shared\_AuthArt.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />

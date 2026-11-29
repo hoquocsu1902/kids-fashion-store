@@ -1,0 +1,170 @@
+﻿@model KidsFashionStore.Models.ViewModels.ProductDetailViewModel
+@using KidsFashionStore.Helpers
+@{
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var mainImg = Model.Images.Any() ? Url.Content(Model.Images[0]) : noImg;
+    var sizes = Model.Variants.Select(v => v.Size).Distinct().ToList();
+    var colors = Model.Variants.Select(v => v.Color).Distinct().ToList();
+}
+<div class="breadcrumb-kid">
+    <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+    @if (Model.ParentCategoryId.HasValue)
+    {
+        <span><a href="@Url.Action("Index", "Product", new { categoryId = Model.ParentCategoryId })">@Model.ParentCategoryName</a></span>
+    }
+    <span><a href="@Url.Action("Index", "Product", new { categoryId = Model.CategoryId })">@Model.CategoryName</a></span>
+    <span>@Model.ProductName</span>
+</div>
+
+<div class="detail">
+    <div class="gallery">
+        <div class="main-img-wrap">
+            @if (Model.DiscountPercent > 0)
+            {
+                <div class="badges"><span class="badge-sale">-@(Model.DiscountPercent)%</span></div>
+            }
+            <img id="mainImg" class="main-img" src="@mainImg" alt="@Model.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+        </div>
+        @if (Model.Images.Count > 1)
+        {
+            <div class="thumbs">
+                @for (int i = 0; i < Model.Images.Count; i++)
+                {
+                    <img class="@(i == 0 ? "active" : "")" src="@Url.Content(Model.Images[i])" alt="@Model.ProductName - ảnh @(i + 1)" onerror="this.style.display='none'" />
+                }
+            </div>
+        }
+    </div>
+
+    <div class="detail-info">
+        <h1>@Model.ProductName</h1>
+        <div class="meta-chips">
+            <span>Mã SP: @("SP" + Model.ProductId.ToString("000"))</span>
+            <span>@Model.CategoryName</span>
+            <span>@AdminFormat.GenderLabel(Model.Gender)</span>
+            <span>@(Model.TotalStock > 0 ? "Còn hàng" : "Tạm hết hàng")</span>
+        </div>
+
+        <div class="price-box">
+            <span class="price">@AdminFormat.Money(Model.FinalPrice)</span>
+            @if (Model.DiscountPercent > 0)
+            {
+                <span class="old-price">@AdminFormat.Money(Model.Price)</span>
+                <span class="save">Tiết kiệm @AdminFormat.Money(Model.Price - Model.FinalPrice)</span>
+            }
+        </div>
+
+        @if (Model.TotalStock == 0)
+        {
+            <div class="alert alert-warning">Sản phẩm tạm hết hàng. Bạn có thể xem các mẫu tương tự bên dưới.</div>
+        }
+        else
+        {
+            var firstAvailable = Model.Variants.First(v => v.StockQuantity > 0).VariantId;
+            using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { id = "addToCartForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="opt-title">Chọn size – màu <small id="stockInfo"></small></div>
+                <div class="variant-grid" role="radiogroup" aria-label="Chọn size và màu">
+                    @foreach (var v in Model.Variants)
+                    {
+                        var off = v.StockQuantity == 0;
+                        <label class="@(off ? "variant-chip disabled" : "variant-chip")">
+                            <input type="radio" name="variantId" value="@v.VariantId" data-stock="@v.StockQuantity" checked="@(v.VariantId == firstAvailable)" disabled="@off" />
+                            <span class="chip-body">
+                                <b>Size @v.Size</b>
+                                <span class="c">@v.Color</span>
+                                <span class="s">@(off ? "Hết hàng" : "Còn " + v.StockQuantity)</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+
+                <div class="opt-title">Số lượng</div>
+                <div class="buy-row">
+                    <div class="qty-box">
+                        <button type="button" class="qty-btn" data-step="-1" aria-label="Giảm số lượng">−</button>
+                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.TotalStock" aria-label="Số lượng" />
+                        <button type="button" class="qty-btn" data-step="1" aria-label="Tăng số lượng">+</button>
+                    </div>
+                    <button type="submit" class="btn-kid btn-lg">@Icon.Get("cart") Thêm vào giỏ</button>
+                    <button type="submit" name="buyNow" value="true" class="btn-outline-kid btn-lg">Mua ngay</button>
+                </div>
+            }
+        }
+
+        <ul class="perk-list">
+            <li>@Icon.Get("truck") Giao hàng toàn quốc, thanh toán khi nhận hàng</li>
+            <li>@Icon.Get("refresh") Đổi size miễn phí trong 7 ngày nếu bé mặc không vừa</li>
+            <li>@Icon.Get("shield") Chất liệu an toàn, không gây kích ứng da</li>
+        </ul>
+    </div>
+</div>
+
+<div class="desc-card">
+    <div class="box">
+        <h4>Mô tả sản phẩm</h4>
+        <p class="desc mb-0">@Model.Description</p>
+    </div>
+    <div class="box">
+        <h4>Thông tin</h4>
+        <table class="spec-table">
+            <tr><td>Danh mục</td><td>@Model.CategoryName</td></tr>
+            <tr><td>Dành cho</td><td>@AdminFormat.GenderLabel(Model.Gender)</td></tr>
+            <tr><td>Size có sẵn</td><td>@string.Join(", ", sizes)</td></tr>
+            <tr><td>Màu sắc</td><td>@string.Join(", ", colors)</td></tr>
+            <tr><td>Tồn kho</td><td>@Model.TotalStock sản phẩm</td></tr>
+        </table>
+    </div>
+</div>
+
+@if (Model.Related.Any())
+{
+    <div class="section-head">
+        <div><h2>Có thể bé cũng thích</h2><p>Sản phẩm cùng danh mục hoặc cùng tầm giá</p></div>
+    </div>
+    <div class="product-grid">
+        @foreach (var p in Model.Related)
+        {
+            @Html.Partial("_ProductCard", p)
+        }
+    </div>
+}
+
+@section scripts {
+    <script>
+        (function () {
+            var main = document.getElementById("mainImg");
+            document.querySelectorAll(".thumbs img").forEach(function (t) {
+                t.addEventListener("click", function () {
+                    main.src = t.src;
+                    document.querySelectorAll(".thumbs img").forEach(function (x) { x.classList.remove("active"); });
+                    t.classList.add("active");
+                });
+            });
+
+            var qty = document.getElementById("quantity");
+            var info = document.getElementById("stockInfo");
+            if (!qty) return;
+            function stock() {
+                var r = document.querySelector("input[name=variantId]:checked");
+                return r ? (parseInt(r.getAttribute("data-stock"), 10) || 1) : 1;
+            }
+            function clamp() {
+                var max = stock(), v = parseInt(qty.value, 10) || 1;
+                qty.max = max;
+                qty.value = Math.min(Math.max(v, 1), max);
+                if (info) info.textContent = "Còn " + max + " sản phẩm";
+            }
+            document.querySelectorAll("input[name=variantId]").forEach(function (r) { r.addEventListener("change", clamp); });
+            qty.addEventListener("change", clamp);
+            document.querySelectorAll(".qty-btn").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    qty.value = (parseInt(qty.value, 10) || 1) + parseInt(b.getAttribute("data-step"), 10);
+                    clamp();
+                });
+            });
+            clamp();
+        })();
+    </script>
+}

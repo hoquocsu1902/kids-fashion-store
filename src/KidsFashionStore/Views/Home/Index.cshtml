@@ -1,33 +1,101 @@
-﻿@{
-    ViewBag.Title = "Home Page";
+﻿@using KidsFashionStore.Helpers
+@using KidsFashionStore.Models
+@using KidsFashionStore.Models.ViewModels
+@{
+    ViewBag.Title = "Trang chủ";
+    var newProducts = (List<ProductCardViewModel>)ViewBag.NewProducts;
+    var saleProducts = (List<ProductCardViewModel>)ViewBag.SaleProducts;
+    var tiles = (List<CategoryTileViewModel>)ViewBag.CategoryTiles;
+    var heroProducts = (List<ProductCardViewModel>)ViewBag.HeroProducts;
+    var promo = ViewBag.ActivePromotion as Promotion;
+    var noImg = Url.Content("~/Content/images/no-image.png");
+}
+<section class="hero">
+    <div>
+        <span class="hero-eyebrow">@Icon.Get("sparkle") Bộ sưu tập mới cho bé</span>
+        <h1>Mặc xinh mỗi ngày,<br /><em>vui chơi thoải mái</em></h1>
+        <p class="lead">Quần áo cotton mềm mại, an toàn cho làn da nhạy cảm của bé trai, bé gái và bé sơ sinh. Chọn size dễ dàng, giao hàng tận nơi.</p>
+        <div class="hero-actions">
+            <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product")">Mua sắm ngay @Icon.Get("arrow")</a>
+            <a class="btn-outline-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale" })">Xem khuyến mãi</a>
+        </div>
+        <div class="hero-stats">
+            <div><b>@ViewBag.ProductCount+</b><span>mẫu sản phẩm</span></div>
+            <div><b>@ViewBag.CategoryCount</b><span>danh mục</span></div>
+            <div><b>0 – 10</b><span>tuổi</span></div>
+        </div>
+    </div>
+    @if (heroProducts.Count == 3)
+    {
+        <div class="hero-collage">
+            @foreach (var h in heroProducts)
+            {
+                <a href="@Url.Action("Detail", "Product", new { id = h.ProductId })">
+                    <img src="@Url.Content(h.MainImage)" alt="@h.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+                    <span class="tag">@AdminFormat.Money(h.FinalPrice)</span>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<div class="perks">
+    <div class="perk"><span class="perk-ico">@Icon.Get("truck")</span><div><b>Giao hàng toàn quốc</b><span>Thanh toán khi nhận (COD)</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("refresh")</span><div><b>Đổi size miễn phí</b><span>Trong vòng 7 ngày</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("shield")</span><div><b>Chất liệu an toàn</b><span>Cotton mềm, thấm hút</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("phone")</span><div><b>Tư vấn chọn size</b><span>Hotline 0900 000 001</span></div></div>
+</div>
+
+@if (tiles.Any())
+{
+    <div class="section-head">
+        <div><h2>Mua theo danh mục</h2><p>Chọn nhanh món đồ bé cần</p></div>
+        <a class="more" href="@Url.Action("Index", "Product")">Tất cả sản phẩm →</a>
+    </div>
+    <div class="category-tiles">
+        @foreach (var c in tiles)
+        {
+            <a class="category-tile" href="@Url.Action("Index", "Product", new { categoryId = c.CategoryId })">
+                <span class="tile-img"><img src="@(string.IsNullOrEmpty(c.Image) ? noImg : Url.Content(c.Image))" alt="@c.CategoryName" loading="lazy" onerror="this.onerror=null;this.src='@noImg'" /></span>
+                @c.CategoryName
+                <small>@c.ProductCount sản phẩm</small>
+            </a>
+        }
+    </div>
 }
 
-<main>
-    <section class="row" aria-labelledby="aspnetTitle">
-        <h1 id="title">ASP.NET</h1>
-        <p class="lead">ASP.NET is a free web framework for building great Web sites and Web applications using HTML, CSS and JavaScript.</p>
-        <p><a href="https://asp.net" class="btn btn-primary btn-md">Learn more &raquo;</a></p>
-    </section>
-
-    <div class="row">
-        <section class="col-md-4" aria-labelledby="gettingStartedTitle">
-            <h2 id="gettingStartedTitle">Getting started</h2>
-            <p>
-                ASP.NET MVC gives you a powerful, patterns-based way to build dynamic websites that
-                enables a clean separation of concerns and gives you full control over markup
-                for enjoyable, agile development.
-            </p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301865">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="librariesTitle">
-            <h2 id="librariesTitle">Get more libraries</h2>
-            <p>NuGet is a free Visual Studio extension that makes it easy to add, remove, and update libraries and tools in Visual Studio projects.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301866">Learn more &raquo;</a></p>
-        </section>
-        <section class="col-md-4" aria-labelledby="hostingTitle">
-            <h2 id="hostingTitle">Web Hosting</h2>
-            <p>You can easily find a web hosting company that offers the right mix of features and price for your applications.</p>
-            <p><a class="btn btn-outline-dark" href="https://go.microsoft.com/fwlink/?LinkId=301867">Learn more &raquo;</a></p>
-        </section>
+@if (saleProducts.Any())
+{
+    <div class="section-head">
+        <div><h2>Đang giảm giá</h2><p>@(promo != null ? promo.PromotionName + " – áp dụng đến " + promo.EndDate.ToString("dd/MM/yyyy") : "Ưu đãi có hạn, nhanh tay kẻo hết")</p></div>
+        <a class="more" href="@Url.Action("Index", "Product", new { sort = "sale" })">Xem tất cả →</a>
     </div>
-</main>
+    <div class="product-grid">
+        @foreach (var p in saleProducts)
+        {
+            @Html.Partial("_ProductCard", p)
+        }
+    </div>
+}
+
+@if (promo != null)
+{
+    <div class="promo-banner">
+        <div>
+            <h3>@promo.PromotionName: giảm đến <span class="pct">@promo.DiscountPercent%</span></h3>
+            <p>Từ @promo.StartDate.ToString("dd/MM") đến hết @promo.EndDate.ToString("dd/MM/yyyy"). Giá đã giảm được hiển thị sẵn trên từng sản phẩm.</p>
+        </div>
+        <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale" })">Săn ưu đãi @Icon.Get("arrow")</a>
+    </div>
+}
+
+<div class="section-head">
+    <div><h2>Hàng mới về</h2><p>Những mẫu vừa lên kệ</p></div>
+    <a class="more" href="@Url.Action("Index", "Product", new { sort = "newest" })">Xem tất cả →</a>
+</div>
+<div class="product-grid">
+    @foreach (var p in newProducts)
+    {
+        @Html.Partial("_ProductCard", p)
+    }
+</div>

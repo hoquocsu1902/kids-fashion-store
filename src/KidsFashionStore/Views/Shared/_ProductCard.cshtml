@@ -1,0 +1,38 @@
+﻿@model KidsFashionStore.Models.ViewModels.ProductCardViewModel
+@using KidsFashionStore.Helpers
+@{
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var img = string.IsNullOrEmpty(Model.MainImage) ? noImg : Url.Content(Model.MainImage);
+    var link = Url.Action("Detail", "Product", new { id = Model.ProductId });
+    var isNew = Model.CreatedDate >= DateTime.Today.AddDays(-45);
+}
+<div class="@(Model.InStock ? "product-card" : "product-card out-of-stock")">
+    <div class="badges">
+        @if (Model.DiscountPercent > 0)
+        {
+            <span class="badge-sale">-@(Model.DiscountPercent)%</span>
+        }
+        @if (!Model.InStock)
+        {
+            <span class="badge-out">Hết hàng</span>
+        }
+        else if (isNew)
+        {
+            <span class="badge-new">Mới</span>
+        }
+    </div>
+    <a class="thumb" href="@link">
+        <img src="@img" alt="@Model.ProductName" loading="lazy" onerror="this.onerror=null;this.src='@noImg'" />
+    </a>
+    <div class="info">
+        <a class="name" href="@link">@Model.ProductName</a>
+        <div class="price-row">
+            <span class="price">@AdminFormat.Money(Model.FinalPrice)</span>
+            @if (Model.DiscountPercent > 0)
+            {
+                <span class="old-price">@AdminFormat.Money(Model.Price)</span>
+            }
+        </div>
+        <a class="card-btn" href="@link">@(Model.InStock ? "Chọn size & mua" : "Xem chi tiết")</a>
+    </div>
+</div>
