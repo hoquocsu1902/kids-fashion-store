@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="6da620bdc9074ab4bdaf785a4b5e7cdd" Name="Diagram1">
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.Category" Width="1.5" PointX="1.5" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.OrderDetail" Width="1.5" PointX="5.25" PointY="4" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.Order" Width="1.5" PointX="3" PointY="14.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.ProductImage" Width="1.5" PointX="3" PointY="1.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.Product" Width="1.5" PointX="0.5" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.ProductVariant" Width="1.5" PointX="0.5" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.Promotion" Width="1.5" PointX="3" PointY="7.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_ThoiTrangTreEmModel.User" Width="1.5" PointX="0.75" PointY="14.625" IsExpanded="true" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Categories_Parent" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Products_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Details_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Details_Variants" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Orders_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Images_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.FK_Variants_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_ThoiTrangTreEmModel.ProductPromotions" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
