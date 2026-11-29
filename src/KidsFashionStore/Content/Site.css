@@ -91,3 +91,44 @@ a:hover { color: var(--pink); }
     .menu > li { width: 50%; }
     .submenu { position: static; box-shadow: none; }
 }
+
+/* ===== Bổ sung: trang chủ, thẻ sản phẩm, chi tiết, tài khoản, 404, footer ===== */
+.btn-outline-kid { display: inline-block; border: 2px solid var(--pink); color: var(--pink); background: #fff; border-radius: 20px; padding: 6px 20px; font-weight: 600; }
+.btn-outline-kid:hover { background: var(--pink); color: #fff; }
+.hero { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.hero-text { flex: 1 1 360px; }
+.hero-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; flex: 0 1 280px; }
+.hero-points li { background: rgba(255,255,255,.75); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; }
+.hero-points span { color: var(--muted); font-size: 14px; }
+.category-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.category-tile { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: flex; flex-direction: column; color: var(--text); transition: transform .2s; }
+.category-tile:hover { transform: translateY(-3px); color: var(--pink); }
+.category-tile img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f3f3f3; }
+.tile-name { font-weight: 700; padding: 8px 10px 0; }
+.tile-count { color: var(--muted); font-size: 13px; padding: 0 10px 10px; }
+.stock-badge { position: absolute; top: 10px; right: 10px; background: #555; color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+.product-card.out-of-stock img { opacity: .55; }
+.card-btn { margin-top: auto; text-align: center; border: 1px solid var(--pink); color: var(--pink); border-radius: 16px; padding: 4px 0; font-size: 14px; font-weight: 600; }
+.card-btn:hover { background: var(--pink); color: #fff; }
+.qty-box { display: flex; align-items: center; gap: 6px; max-width: 170px; }
+.qty-box input { text-align: center; }
+.qty-btn { width: 36px; height: 36px; border: 1px solid #ddd; border-radius: 8px; background: #fff; font-size: 18px; line-height: 1; }
+.qty-btn:hover { border-color: var(--pink); color: var(--pink); }
+.filter-group { display: inline-flex; gap: 10px; }
+.account-layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+.account-menu { display: flex; flex-direction: column; gap: 4px; align-self: start; }
+.account-menu a { padding: 8px 10px; border-radius: 8px; color: var(--text); }
+.account-menu a.active, .account-menu a:hover { background: #fff0f4; color: var(--pink); }
+.account-name { font-weight: 700; font-size: 18px; }
+.not-found .code { font-size: 72px; font-weight: 800; color: var(--pink); line-height: 1; }
+.site-footer { text-align: left; padding: 28px 0 0; }
+.footer-cols { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 24px; }
+.site-footer h6 { color: #fff; font-weight: 700; margin-bottom: 10px; }
+.site-footer a { display: block; color: #ccc; margin-bottom: 6px; }
+.site-footer a:hover { color: #fff; }
+.site-footer .logo { font-size: 22px; margin-bottom: 6px; }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 18px; padding: 12px 0; text-align: center; font-size: 14px; color: #aaa; }
+@media (max-width: 768px) {
+    .account-layout, .footer-cols { grid-template-columns: 1fr; }
+    .hero-points { flex: 1 1 100%; }
+}

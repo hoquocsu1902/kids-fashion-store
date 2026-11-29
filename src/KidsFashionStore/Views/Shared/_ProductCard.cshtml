@@ -5,13 +5,17 @@
     var img = string.IsNullOrEmpty(Model.MainImage) ? noImg : Url.Content(Model.MainImage);
     var link = Url.Action("Detail", "Product", new { id = Model.ProductId });
 }
-<div class="product-card">
+<div class="@(Model.InStock ? "product-card" : "product-card out-of-stock")">
     @if (Model.DiscountPercent > 0)
     {
         <span class="sale-badge">-@(Model.DiscountPercent)%</span>
     }
+    @if (!Model.InStock)
+    {
+        <span class="stock-badge">Hết hàng</span>
+    }
     <a href="@link">
-        <img src="@img" alt="@Model.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+        <img src="@img" alt="@Model.ProductName" loading="lazy" onerror="this.onerror=null;this.src='@noImg'" />
     </a>
     <div class="info">
         <a class="name" href="@link">@Model.ProductName</a>
@@ -22,5 +26,6 @@
                 <span class="old-price">@AdminFormat.Money(Model.Price)</span>
             }
         </div>
+        <a class="card-btn" href="@link">@(Model.InStock ? "Chọn mua" : "Xem chi tiết")</a>
     </div>
 </div>

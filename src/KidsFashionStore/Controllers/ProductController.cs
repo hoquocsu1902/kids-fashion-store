@@ -12,16 +12,28 @@ namespace KidsFashionStore.Controllers
     {
         private const int PageSize = 8;
 
-        // GET /Product?categoryId=3&keyword=ao&gender=Boy&sort=price_asc&page=1
-        public ActionResult Index(int? categoryId, string keyword, string gender, string sort, int page = 1)
+        // Khoảng giá cho bộ lọc: khóa trên URL -> (từ, đến). Tính theo giá SAU khuyến mãi.
+        public static readonly Dictionary<string, Tuple<decimal?, decimal?, string>> PriceRanges =
+            new Dictionary<string, Tuple<decimal?, decimal?, string>>
+            {
+                { "duoi150", Tuple.Create((decimal?)null, (decimal?)150000m, "Dưới 150.000 ₫") },
+                { "150-200", Tuple.Create((decimal?)150000m, (decimal?)200000m, "150.000 – 200.000 ₫") },
+                { "200-250", Tuple.Create((decimal?)200000m, (decimal?)250000m, "200.000 – 250.000 ₫") },
+                { "tren250", Tuple.Create((decimal?)250000m, (decimal?)null, "Trên 250.000 ₫") }
+            };
+
+        // GET /Product?categoryId=3&keyword=vay&gender=Girl&price=150-200&sort=price_asc&page=1
+        public ActionResult Index(int? categoryId, string keyword, string gender, string price, string sort, int page = 1)
         {
-            var query = db.Products.Include(p => p.Promotions).Where(p => p.IsActive);
+            var query = db.Products.Include(p => p.Promotions)
+                                   .Include(p => p.ProductVariants)
+                                   .Where(p => p.IsActive);
             string title = "Tất cả sản phẩm";
 
             if (categoryId.HasValue)
             {
                 var cat = db.Categories.Find(categoryId.Value);
-                if (cat == null) return HttpNotFound();
+                if (cat == null || !cat.IsActive) return NotFoundView();
                 title = cat.CategoryName;
 
                 // Danh mục cha: lấy cả sản phẩm của các danh mục con
@@ -33,25 +45,42 @@ namespace KidsFashionStore.Controllers
                 query = query.Where(p => ids.Contains(p.CategoryId));
             }
 
-            if (!string.IsNullOrWhiteSpace(keyword))
-            {
-                var kw = keyword.Trim();
-                query = query.Where(p => p.ProductName.Contains(kw) || p.Description.Contains(kw));
-                title = "Kết quả tìm \"" + kw + "\"";
-            }
-
             if (gender == "Boy" || gender == "Girl" || gender == "Unisex")
                 query = query.Where(p => p.Gender == gender);
             else
                 gender = null;
 
-            // Tính giá sau khuyến mãi trong bộ nhớ (dữ liệu nhỏ) rồi sắp xếp theo giá thật
-            IEnumerable<ProductCardViewModel> cards = query.ToList().Select(ProductCardViewModel.From);
+            var products = query.ToList();
+
+            // Tìm kiếm không phân biệt dấu và hoa/thường ("vay" -> "Váy", "do bo" -> "Đồ bộ")
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                keyword = keyword.Trim();
+                var kw = TextHelper.Normalize(keyword);
+                products = products.Where(p => TextHelper.Normalize(p.ProductName + " " + p.Description).Contains(kw))
+                                   .ToList();
+                title = "Kết quả tìm \"" + keyword + "\"";
+            }
+
+            IEnumerable<ProductCardViewModel> cards = products.Select(ProductCardViewModel.From);
+
+            Tuple<decimal?, decimal?, string> range;
+            if (!string.IsNullOrEmpty(price) && PriceRanges.TryGetValue(price, out range))
+            {
+                if (range.Item1.HasValue) cards = cards.Where(c => c.FinalPrice >= range.Item1.Value);
+                if (range.Item2.HasValue) cards = cards.Where(c => c.FinalPrice < range.Item2.Value);
+            }
+            else
+            {
+                price = null;
+            }
+
             switch (sort)
             {
                 case "price_asc": cards = cards.OrderBy(c => c.FinalPrice); break;
                 case "price_desc": cards = cards.OrderByDescending(c => c.FinalPrice); break;
                 case "name_asc": cards = cards.OrderBy(c => c.ProductName); break;
+                case "sale": cards = cards.OrderByDescending(c => c.DiscountPercent).ThenBy(c => c.FinalPrice); break;
                 default: cards = cards.OrderByDescending(c => c.CreatedDate); sort = "newest"; break;
             }
             var all = cards.ToList();
@@ -66,6 +95,7 @@ namespace KidsFashionStore.Controllers
                 Title = title,
                 Keyword = keyword,
                 Gender = gender,
+                Price = price,
                 Sort = sort,
                 Page = page,
                 TotalPages = totalPages,
@@ -78,7 +108,7 @@ namespace KidsFashionStore.Controllers
         // GET /Product/Detail/5
         public ActionResult Detail(int? id)
         {
-            if (!id.HasValue) return HttpNotFound();
+            if (!id.HasValue) return NotFoundView();
             int productId = id.Value;
 
             var p = db.Products.Include(x => x.Category)
@@ -86,7 +116,7 @@ namespace KidsFashionStore.Controllers
                                .Include(x => x.ProductImages)
                                .Include(x => x.Promotions)
                                .FirstOrDefault(x => x.ProductId == productId && x.IsActive);
-            if (p == null) return HttpNotFound();
+            if (p == null) return NotFoundView();
 
             var discount = PriceHelper.DiscountOf(p);
 
@@ -99,7 +129,7 @@ namespace KidsFashionStore.Controllers
 
             // Sản phẩm liên quan: cùng danh mục; thiếu thì bù sản phẩm giá gần (±30%)
             int currentId = p.ProductId, categoryId = p.CategoryId;
-            var related = db.Products.Include(x => x.Promotions)
+            var related = db.Products.Include(x => x.Promotions).Include(x => x.ProductVariants)
                 .Where(x => x.IsActive && x.ProductId != currentId && x.CategoryId == categoryId)
                 .OrderByDescending(x => x.CreatedDate)
                 .Take(4)
@@ -109,7 +139,7 @@ namespace KidsFashionStore.Controllers
                 decimal min = p.Price * 0.7m, max = p.Price * 1.3m;
                 var taken = related.Select(r => r.ProductId).ToList();
                 int need = 4 - related.Count;
-                related.AddRange(db.Products.Include(x => x.Promotions)
+                related.AddRange(db.Products.Include(x => x.Promotions).Include(x => x.ProductVariants)
                     .Where(x => x.IsActive && x.ProductId != currentId && !taken.Contains(x.ProductId)
                              && x.Price >= min && x.Price <= max)
                     .OrderBy(x => x.Price)

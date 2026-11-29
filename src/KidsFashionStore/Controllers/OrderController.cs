@@ -122,11 +122,11 @@ namespace KidsFashionStore.Controllers
         public ActionResult Success(int? id)
         {
             var uid = CurrentUserId;
-            if (!id.HasValue || !uid.HasValue) return HttpNotFound();
+            if (!id.HasValue || !uid.HasValue) return NotFoundView();
             int orderId = id.Value, userId = uid.Value;
 
             var order = db.Orders.FirstOrDefault(o => o.OrderId == orderId && o.UserId == userId);
-            if (order == null) return HttpNotFound();
+            if (order == null) return NotFoundView();
 
             ViewBag.Title = "Đặt hàng thành công";
             return View(order);
@@ -151,12 +151,12 @@ namespace KidsFashionStore.Controllers
         {
             if (!CurrentUserId.HasValue)
                 return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("History", "Order") });
-            if (!id.HasValue) return HttpNotFound();
+            if (!id.HasValue) return NotFoundView();
 
             int orderId = id.Value, userId = CurrentUserId.Value;
             var order = db.Orders.Include(o => o.OrderDetails.Select(d => d.ProductVariant.Product))
                           .FirstOrDefault(o => o.OrderId == orderId && o.UserId == userId);
-            if (order == null) return HttpNotFound();
+            if (order == null) return NotFoundView();
 
             ViewBag.Title = "Đơn hàng #" + order.OrderId;
             return View(order);
@@ -172,7 +172,7 @@ namespace KidsFashionStore.Controllers
             int userId = CurrentUserId.Value;
             var order = db.Orders.Include(o => o.OrderDetails.Select(d => d.ProductVariant))
                           .FirstOrDefault(o => o.OrderId == id && o.UserId == userId);
-            if (order == null) return HttpNotFound();
+            if (order == null) return NotFoundView();
 
             if (order.Status != OrderStatus.Pending)
             {

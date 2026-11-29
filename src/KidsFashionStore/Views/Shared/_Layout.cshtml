@@ -25,7 +25,7 @@
                 <a href="@Url.Action("Index", "Cart")">Giỏ hàng <span class="cart-badge">@cartCount</span></a>
                 @if (fullName != null)
                 {
-                    <span class="hello">Chào, @fullName</span>
+                    <a class="hello" href="@Url.Action("Profile", "Account")" title="Tài khoản của tôi">Chào, <b>@fullName</b></a>
                     if (role == "Admin")
                     {
                         <a href="@Url.Action("Index", "Admin")">Quản trị</a>
@@ -60,7 +60,24 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">&copy; @DateTime.Now.Year KidsFashion – Đồ án Lập trình Web, HUIT</div>
+        <div class="container footer-cols">
+            <div>
+                <div class="logo">Kids<span>Fashion</span></div>
+                <p>Thời trang trẻ em cotton mềm mại, an toàn cho bé từ 1 đến 10 tuổi.</p>
+            </div>
+            <div>
+                <h6>Mua sắm</h6>
+                <a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a>
+                <a href="@Url.Action("Index", "Product", new { sort = "sale" })">Đang khuyến mãi</a>
+                <a href="@Url.Action("Index", "Cart")">Giỏ hàng</a>
+                <a href="@Url.Action("History", "Order")">Tra cứu đơn hàng</a>
+            </div>
+            <div>
+                <h6>Liên hệ</h6>
+                <p>Cửa hàng demo – TP. Hồ Chí Minh<br />Hotline: 0900 000 001<br />Email: admin@kidsfashion.vn</p>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; @DateTime.Now.Year KidsFashion – Đồ án Lập trình Web, Khoa CNTT – HUIT</div>
     </footer>
 
     @Scripts.Render("~/bundles/jquery")

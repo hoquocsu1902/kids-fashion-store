@@ -20,6 +20,17 @@ Website bán và quản lý mặt hàng thời trang trẻ em gồm 2 khu vực:
 
 Chi tiết phân công, ma trận trách nhiệm và điểm giao tiếp: [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md).
 
+## Chức năng đã cài đặt
+
+**Khách hàng:** trang chủ (danh mục nổi bật, khuyến mãi, sản phẩm mới) · menu danh mục 2 cấp từ CSDL ·
+tìm kiếm không phân biệt dấu · lọc bé trai/bé gái, khoảng giá · sắp xếp · phân trang · chi tiết sản phẩm
+(ảnh, size – màu – tồn kho, sản phẩm liên quan) · giỏ hàng Session (cộng dồn, kiểm tra tồn kho, tự cập nhật giá)
+· Mua ngay · đặt hàng trong transaction (trừ tồn kho) · lịch sử, chi tiết, hủy đơn · đăng ký, đăng nhập,
+hồ sơ cá nhân, đổi mật khẩu · trang 404 thân thiện.
+
+**Quản trị (`/Admin`, tài khoản `admin`):** tổng quan · CRUD danh mục · CRUD sản phẩm, biến thể, hình ảnh ·
+quản lý đơn hàng theo luồng trạng thái · khuyến mãi · thống kê doanh thu · Web API `/api/products`.
+
 ## Công nghệ
 
 | Thành phần | Lựa chọn |
