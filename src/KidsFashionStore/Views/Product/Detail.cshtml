@@ -34,11 +34,12 @@
 
         @if (Model.TotalStock == 0)
         {
-            <p class="text-danger"><b>Hết hàng</b></p>
+            <p class="text-danger"><b>Sản phẩm tạm hết hàng.</b></p>
         }
         else
         {
-            using (Html.BeginForm("Add", "Cart", FormMethod.Post))
+            var firstAvailable = Model.Variants.First(v => v.StockQuantity > 0).VariantId;
+            using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { id = "addToCartForm" }))
             {
                 @Html.AntiForgeryToken()
                 <div class="mb-3">
@@ -46,7 +47,7 @@
                     <select id="variantId" name="variantId" class="form-select">
                         @foreach (var v in Model.Variants)
                         {
-                            <option value="@v.VariantId" disabled="@(v.StockQuantity == 0)">
+                            <option value="@v.VariantId" data-stock="@v.StockQuantity" disabled="@(v.StockQuantity == 0)" selected="@(v.VariantId == firstAvailable)">
                                 Size @v.Size – @v.Color (@(v.StockQuantity == 0 ? "hết hàng" : "còn " + v.StockQuantity))
                             </option>
                         }
@@ -54,9 +55,14 @@
                 </div>
                 <div class="mb-3">
                     <label for="quantity"><b>Số lượng:</b></label>
-                    <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.TotalStock" class="form-control" style="max-width:120px" />
+                    <div class="qty-box">
+                        <button type="button" class="qty-btn" data-step="-1" aria-label="Giảm">−</button>
+                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="@Model.TotalStock" class="form-control" />
+                        <button type="button" class="qty-btn" data-step="1" aria-label="Tăng">+</button>
+                    </div>
                 </div>
                 <button type="submit" class="btn-kid">Thêm vào giỏ hàng</button>
+                <button type="submit" name="buyNow" value="true" class="btn-outline-kid ms-2">Mua ngay</button>
             }
         }
 
@@ -74,4 +80,32 @@
             @Html.Partial("_ProductCard", p)
         }
     </div>
+}
+
+@section scripts {
+    <script>
+        (function () {
+            var select = document.getElementById("variantId");
+            var qty = document.getElementById("quantity");
+            if (!select || !qty) return;
+            function stock() {
+                var opt = select.options[select.selectedIndex];
+                return parseInt(opt.getAttribute("data-stock"), 10) || 1;
+            }
+            function clamp() {
+                var max = stock(), v = parseInt(qty.value, 10) || 1;
+                qty.max = max;
+                qty.value = Math.min(Math.max(v, 1), max);
+            }
+            select.addEventListener("change", clamp);
+            qty.addEventListener("change", clamp);
+            document.querySelectorAll(".qty-btn").forEach(function (b) {
+                b.addEventListener("click", function () {
+                    qty.value = (parseInt(qty.value, 10) || 1) + parseInt(b.getAttribute("data-step"), 10);
+                    clamp();
+                });
+            });
+            clamp();
+        })();
+    </script>
 }

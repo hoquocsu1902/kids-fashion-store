@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KidsFashionStore.Helpers;
 
 namespace KidsFashionStore.Models.ViewModels
@@ -14,6 +15,7 @@ namespace KidsFashionStore.Models.ViewModels
         public decimal FinalPrice { get; set; }
         public int DiscountPercent { get; set; }
         public DateTime CreatedDate { get; set; }
+        public bool InStock { get; set; }
 
         public static ProductCardViewModel From(Product p)
         {
@@ -26,7 +28,8 @@ namespace KidsFashionStore.Models.ViewModels
                 Price = p.Price,
                 DiscountPercent = discount,
                 FinalPrice = PriceHelper.FinalPrice(p.Price, discount),
-                CreatedDate = p.CreatedDate
+                CreatedDate = p.CreatedDate,
+                InStock = p.ProductVariants.Any(v => v.StockQuantity > 0)
             };
         }
     }
@@ -39,6 +42,7 @@ namespace KidsFashionStore.Models.ViewModels
         public string Keyword { get; set; }
         public string Gender { get; set; }
         public string Sort { get; set; }
+        public string Price { get; set; }
         public int Page { get; set; }
         public int TotalPages { get; set; }
         public int TotalItems { get; set; }
@@ -67,5 +71,14 @@ namespace KidsFashionStore.Models.ViewModels
         public List<VariantOption> Variants { get; set; }
         public int TotalStock { get; set; }
         public List<ProductCardViewModel> Related { get; set; }
+    }
+
+    /// <summary>Ô danh mục nổi bật ở trang chủ.</summary>
+    public class CategoryTileViewModel
+    {
+        public int CategoryId { get; set; }
+        public string CategoryName { get; set; }
+        public int ProductCount { get; set; }
+        public string Image { get; set; }
     }
 }

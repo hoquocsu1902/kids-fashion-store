@@ -3,8 +3,14 @@
 @{
     ViewBag.Title = "Giỏ hàng";
     var noImg = Url.Content("~/Content/images/no-image.png");
+    var notes = ViewBag.Notes as List<string> ?? new List<string>();
 }
 <h2 class="section-title">Giỏ hàng của bạn</h2>
+
+@foreach (var n in notes)
+{
+    <div class="alert alert-warning">@n</div>
+}
 
 @if (!Model.Any())
 {

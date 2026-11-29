@@ -3,12 +3,37 @@
     ViewBag.Title = "Trang chủ";
     var newProducts = (List<ProductCardViewModel>)ViewBag.NewProducts;
     var saleProducts = (List<ProductCardViewModel>)ViewBag.SaleProducts;
+    var tiles = (List<CategoryTileViewModel>)ViewBag.CategoryTiles;
+    var noImg = Url.Content("~/Content/images/no-image.png");
 }
 <div class="hero mb-4">
-    <h1>Thời trang trẻ em</h1>
-    <p>Quần áo cotton mềm mại cho bé trai, bé gái từ 1 đến 10 tuổi.</p>
-    <a class="btn-kid" href="@Url.Action("Index", "Product")">Xem tất cả sản phẩm</a>
+    <div class="hero-text">
+        <h1>Thời trang trẻ em</h1>
+        <p>Quần áo cotton mềm mại, an toàn cho làn da của bé trai và bé gái từ 1 đến 10 tuổi.</p>
+        <a class="btn-kid" href="@Url.Action("Index", "Product")">Mua sắm ngay</a>
+        <a class="btn-outline-kid ms-2" href="@Url.Action("Index", "Product", new { sort = "sale" })">Xem khuyến mãi</a>
+    </div>
+    <ul class="hero-points">
+        <li><b>Giao hàng toàn quốc</b><span>Thanh toán khi nhận hàng (COD)</span></li>
+        <li><b>Đổi size miễn phí</b><span>Trong vòng 7 ngày</span></li>
+        <li><b>Chất liệu an toàn</b><span>Cotton thấm hút, mềm mại</span></li>
+    </ul>
 </div>
+
+@if (tiles.Any())
+{
+    <h2 class="section-title">Danh mục nổi bật</h2>
+    <div class="category-tiles mb-4">
+        @foreach (var c in tiles)
+        {
+            <a class="category-tile" href="@Url.Action("Index", "Product", new { categoryId = c.CategoryId })">
+                <img src="@(string.IsNullOrEmpty(c.Image) ? noImg : Url.Content(c.Image))" alt="@c.CategoryName" onerror="this.onerror=null;this.src='@noImg'" />
+                <span class="tile-name">@c.CategoryName</span>
+                <span class="tile-count">@c.ProductCount sản phẩm</span>
+            </a>
+        }
+    </div>
+}
 
 @if (saleProducts.Any())
 {

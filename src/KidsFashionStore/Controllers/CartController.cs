@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -9,11 +10,43 @@ namespace KidsFashionStore.Controllers
     /// <summary>Giỏ hàng lưu trong Session["Cart"] (List&lt;CartItem&gt;), mỗi dòng là một biến thể size - màu.</summary>
     public class CartController : BaseController
     {
-        // GET /Cart
+        // GET /Cart - đồng bộ giỏ với CSDL trước khi hiển thị (giá khuyến mãi, tồn kho, sản phẩm ngừng bán)
         public ActionResult Index()
         {
             var cart = CartSession.Get(Session);
+            var notes = new List<string>();
+            if (cart.Any())
+            {
+                var ids = cart.Select(i => i.VariantId).ToList();
+                var variants = db.ProductVariants.Include(v => v.Product.Promotions)
+                                 .Where(v => ids.Contains(v.VariantId))
+                                 .ToList();
+                foreach (var item in cart.ToList())
+                {
+                    var v = variants.FirstOrDefault(x => x.VariantId == item.VariantId);
+                    var label = item.ProductName + " (size " + item.Size + " - " + item.Color + ")";
+                    if (v == null || !v.Product.IsActive || v.StockQuantity == 0)
+                    {
+                        cart.Remove(item);
+                        notes.Add(label + " đã hết hàng hoặc ngừng bán nên được bỏ khỏi giỏ.");
+                        continue;
+                    }
+                    if (item.Quantity > v.StockQuantity)
+                    {
+                        item.Quantity = v.StockQuantity;
+                        notes.Add(label + " chỉ còn " + v.StockQuantity + " sản phẩm, đã giảm số lượng.");
+                    }
+                    var price = PriceHelper.FinalPrice(v.Product);
+                    if (price != item.UnitPrice)
+                    {
+                        item.UnitPrice = price;
+                        notes.Add("Giá " + label + " đã cập nhật theo khuyến mãi hiện tại.");
+                    }
+                }
+            }
+
             ViewBag.Title = "Giỏ hàng";
+            ViewBag.Notes = notes;
             ViewBag.TotalQuantity = cart.Sum(i => i.Quantity);
             ViewBag.TotalAmount = cart.Sum(i => i.Total);
             return View(cart);
@@ -22,11 +55,11 @@ namespace KidsFashionStore.Controllers
         // POST /Cart/Add - form ở trang chi tiết gửi variantId + quantity
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Add(int variantId, int quantity = 1)
+        public ActionResult Add(int variantId, int quantity = 1, bool buyNow = false)
         {
             var variant = db.ProductVariants.Include(v => v.Product.Promotions)
                             .FirstOrDefault(v => v.VariantId == variantId);
-            if (variant == null || !variant.Product.IsActive) return HttpNotFound();
+            if (variant == null || !variant.Product.IsActive) return NotFoundView();
 
             if (quantity < 1)
             {
@@ -63,6 +96,8 @@ namespace KidsFashionStore.Controllers
             {
                 item.Quantity = newQty;   // trùng biến thể -> cộng dồn
             }
+
+            if (buyNow) return RedirectToAction("Checkout", "Order");
 
             TempData["Success"] = "Đã thêm " + quantity + " × " + variant.Product.ProductName
                                 + " (size " + variant.Size + " - " + variant.Color + ") vào giỏ.";
