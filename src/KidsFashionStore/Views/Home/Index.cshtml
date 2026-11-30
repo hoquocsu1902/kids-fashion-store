@@ -17,7 +17,7 @@
         <p class="lead">Quần áo cotton mềm mại, an toàn cho làn da nhạy cảm của bé trai, bé gái và bé sơ sinh. Chọn size dễ dàng, giao hàng tận nơi.</p>
         <div class="hero-actions">
             <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product")">Mua sắm ngay @Icon.Get("arrow")</a>
-            <a class="btn-outline-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale" })">Xem khuyến mãi</a>
+            <a class="btn-outline-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Xem khuyến mãi</a>
         </div>
         <div class="hero-stats">
             <div><b>@ViewBag.ProductCount+</b><span>mẫu sản phẩm</span></div>
@@ -68,7 +68,7 @@
 {
     <div class="section-head">
         <div><h2>Đang giảm giá</h2><p>@(promo != null ? promo.PromotionName + " – áp dụng đến " + promo.EndDate.ToString("dd/MM/yyyy") : "Ưu đãi có hạn, nhanh tay kẻo hết")</p></div>
-        <a class="more" href="@Url.Action("Index", "Product", new { sort = "sale" })">Xem tất cả →</a>
+        <a class="more" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Xem tất cả →</a>
     </div>
     <div class="product-grid">
         @foreach (var p in saleProducts)
@@ -85,7 +85,7 @@
             <h3>@promo.PromotionName: giảm đến <span class="pct">@promo.DiscountPercent%</span></h3>
             <p>Từ @promo.StartDate.ToString("dd/MM") đến hết @promo.EndDate.ToString("dd/MM/yyyy"). Giá đã giảm được hiển thị sẵn trên từng sản phẩm.</p>
         </div>
-        <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale" })">Săn ưu đãi @Icon.Get("arrow")</a>
+        <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Săn ưu đãi @Icon.Get("arrow")</a>
     </div>
 }
 
