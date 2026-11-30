@@ -23,7 +23,7 @@ namespace KidsFashionStore.Controllers
             };
 
         // GET /Product?categoryId=3&keyword=vay&gender=Girl&price=150-200&sort=price_asc&page=1
-        public ActionResult Index(int? categoryId, string keyword, string gender, string price, string sort, int page = 1)
+        public ActionResult Index(int? categoryId, string keyword, string gender, string price, string sort, int page = 1, string size = null, bool saleOnly = false)
         {
             var query = db.Products.Include(p => p.Promotions)
                                    .Include(p => p.ProductVariants)
@@ -50,6 +50,13 @@ namespace KidsFashionStore.Controllers
             else
                 gender = null;
 
+            var availableSizes = query.SelectMany(p => p.ProductVariants)
+                                      .Where(v => v.StockQuantity > 0)
+                                      .Select(v => v.Size).Distinct().OrderBy(s => s).ToList();
+            size = string.IsNullOrWhiteSpace(size) ? null : size.Trim();
+            if (size != null)
+                query = query.Where(p => p.ProductVariants.Any(v => v.Size == size && v.StockQuantity > 0));
+
             var products = query.ToList();
 
             // Tìm kiếm không phân biệt dấu và hoa/thường ("vay" -> "Váy", "do bo" -> "Đồ bộ")
@@ -63,6 +70,9 @@ namespace KidsFashionStore.Controllers
             }
 
             IEnumerable<ProductCardViewModel> cards = products.Select(ProductCardViewModel.From);
+
+            if (saleOnly)
+                cards = cards.Where(c => c.DiscountPercent > 0);
 
             Tuple<decimal?, decimal?, string> range;
             if (!string.IsNullOrEmpty(price) && PriceRanges.TryGetValue(price, out range))
@@ -96,18 +106,24 @@ namespace KidsFashionStore.Controllers
                 Keyword = keyword,
                 Gender = gender,
                 Price = price,
+                Size = size,
+                AvailableSizes = availableSizes,
+                SaleOnly = saleOnly,
                 Sort = sort,
                 Page = page,
                 TotalPages = totalPages,
                 TotalItems = all.Count,
                 Categories = BuildCategoryTree()
             };
+            foreach (var card in model.Products)
+                card.SelectedSize = size;
+
             ViewBag.Title = title;
             return View(model);
         }
 
         // GET /Product/Detail/5
-        public ActionResult Detail(int? id)
+        public ActionResult Detail(int? id, string size = null)
         {
             if (!id.HasValue) return NotFoundView();
             int productId = id.Value;
@@ -172,6 +188,10 @@ namespace KidsFashionStore.Controllers
                             }).ToList(),
                 Related = related.Select(ProductCardViewModel.From).ToList()
             };
+            var available = model.Variants.Where(v => v.StockQuantity > 0);
+            var selected = available.FirstOrDefault(v => string.Equals(v.Size, size, StringComparison.OrdinalIgnoreCase))
+                        ?? available.FirstOrDefault();
+            model.SelectedVariantId = selected?.VariantId;
             model.TotalStock = model.Variants.Sum(v => v.StockQuantity);
 
             ViewBag.Title = p.ProductName;

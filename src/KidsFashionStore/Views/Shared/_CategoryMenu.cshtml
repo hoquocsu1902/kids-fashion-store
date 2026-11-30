@@ -25,5 +25,5 @@
         </li>
     }
     <li><a href="@Url.Action("Index", "Product")">Tất cả sản phẩm</a></li>
-    <li class="menu-hot"><a href="@Url.Action("Index", "Product", new { sort = "sale" })">Khuyến mãi</a></li>
+    <li class="menu-hot"><a href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Khuyến mãi</a></li>
 </ul>

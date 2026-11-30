@@ -60,7 +60,7 @@
         }
         else
         {
-            var firstAvailable = Model.Variants.First(v => v.StockQuantity > 0).VariantId;
+
             using (Html.BeginForm("Add", "Cart", FormMethod.Post, new { id = "addToCartForm" }))
             {
                 @Html.AntiForgeryToken()
@@ -73,7 +73,7 @@
                     {
                         var off = v.StockQuantity == 0;
                         <label class="@(off ? "variant-chip disabled" : "variant-chip")">
-                            <input type="radio" name="variantId" value="@v.VariantId" data-stock="@v.StockQuantity" checked="@(v.VariantId == firstAvailable)" disabled="@off" />
+                            <input type="radio" name="variantId" value="@v.VariantId" data-stock="@v.StockQuantity" checked="@(v.VariantId == Model.SelectedVariantId)" disabled="@off" />
                             <span class="chip-body">
                                 <b>Size @v.Size</b>
                                 <span class="c">@v.Color</span>

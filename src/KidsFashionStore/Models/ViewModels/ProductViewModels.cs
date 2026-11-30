@@ -15,6 +15,7 @@ namespace KidsFashionStore.Models.ViewModels
         public decimal FinalPrice { get; set; }
         public int DiscountPercent { get; set; }
         public DateTime CreatedDate { get; set; }
+        public string SelectedSize { get; set; }
         public bool InStock { get; set; }
 
         public static ProductCardViewModel From(Product p)
@@ -41,6 +42,9 @@ namespace KidsFashionStore.Models.ViewModels
         public string Title { get; set; }
         public string Keyword { get; set; }
         public string Gender { get; set; }
+        public string Size { get; set; }
+        public List<string> AvailableSizes { get; set; }
+        public bool SaleOnly { get; set; }
         public string Sort { get; set; }
         public string Price { get; set; }
         public int Page { get; set; }
@@ -72,6 +76,7 @@ namespace KidsFashionStore.Models.ViewModels
         public int DiscountPercent { get; set; }
         public List<string> Images { get; set; }
         public List<VariantOption> Variants { get; set; }
+        public int? SelectedVariantId { get; set; }
         public int TotalStock { get; set; }
         public List<ProductCardViewModel> Related { get; set; }
     }
