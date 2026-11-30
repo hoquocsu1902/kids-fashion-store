@@ -3,7 +3,7 @@
 @{
     var noImg = Url.Content("~/Content/images/no-image.png");
     var img = string.IsNullOrEmpty(Model.MainImage) ? noImg : Url.Content(Model.MainImage);
-    var link = Url.Action("Detail", "Product", new { id = Model.ProductId });
+    var link = Url.Action("Detail", "Product", new { id = Model.ProductId, size = Model.SelectedSize });
     var isNew = Model.CreatedDate >= DateTime.Today.AddDays(-45);
 }
 <div class="@(Model.InStock ? "product-card" : "product-card out-of-stock")">
