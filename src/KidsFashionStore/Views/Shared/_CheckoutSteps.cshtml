@@ -1,0 +1,17 @@
+﻿@model int
+@{
+    // Thanh tiến trình mua hàng 4 bước; Model = số thứ tự bước hiện tại (1..4)
+    var names = new[] { "Giỏ hàng", "Thông tin & tùy chọn", "Xác nhận", "Hoàn tất" };
+}
+<div class="steps">
+    @for (int i = 1; i <= names.Length; i++)
+    {
+        if (i > 1)
+        {
+            <span class="step-line"></span>
+        }
+        <span class="step @(i < Model ? "done" : i == Model ? "current" : "")">
+            <span class="num">@(i < Model ? "✓" : i.ToString())</span> @names[i - 1]
+        </span>
+    }
+</div>

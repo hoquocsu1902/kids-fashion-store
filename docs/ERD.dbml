@@ -79,6 +79,9 @@ Table Orders {
   TotalAmount decimal(18,0) [not null, default: 0]
   Status varchar(20) [not null, default: 'Pending', note: 'Pending | Confirmed | Shipping | Completed | Cancelled']
   Note nvarchar(255)
+  PaymentMethod varchar(20) [not null, default: 'COD', note: 'COD | BankTransfer']
+  ShippingMethod varchar(20) [not null, default: 'Standard', note: 'Standard | Express']
+  ShippingFee decimal(18,0) [not null, default: 0]
 
   indexes {
     UserId

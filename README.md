@@ -25,7 +25,8 @@ Chi tiết phân công, ma trận trách nhiệm và điểm giao tiếp: [`docs
 **Khách hàng:** trang chủ (danh mục nổi bật, khuyến mãi, sản phẩm mới) · menu danh mục 2 cấp từ CSDL ·
 tìm kiếm không phân biệt dấu · lọc bé trai/bé gái, khoảng giá · sắp xếp · phân trang · chi tiết sản phẩm
 (ảnh, size – màu – tồn kho, sản phẩm liên quan) · giỏ hàng Session (cộng dồn, kiểm tra tồn kho, tự cập nhật giá)
-· Mua ngay · đặt hàng trong transaction (trừ tồn kho) · lịch sử, chi tiết, hủy đơn · đăng ký, đăng nhập,
+· Mua ngay · đặt hàng 4 bước: chọn giao hàng (tiêu chuẩn miễn phí / nhanh 30.000 ₫) và thanh toán
+(COD / chuyển khoản) → **xác nhận đơn** → lưu trong transaction (trừ tồn kho) · lịch sử, chi tiết, hủy đơn · đăng ký, đăng nhập,
 hồ sơ cá nhân, đổi mật khẩu · trang 404 thân thiện.
 
 **Giao diện khách hàng:** tông pastel hồng – xanh, font Nunito (có đủ dấu tiếng Việt, nhúng sẵn trong

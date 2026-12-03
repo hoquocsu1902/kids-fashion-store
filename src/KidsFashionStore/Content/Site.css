@@ -554,3 +554,36 @@ img { max-width: 100%; }
 .pw-wrap input::-ms-reveal, .pw-wrap input::-ms-clear {
   display: none;
 }
+
+/* ---------- Đặt hàng: tùy chọn giao hàng / thanh toán + bước xác nhận ---------- */
+.choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 6px; }
+.choice-card { position: relative; cursor: pointer; display: block; }
+.choice-card input { position: absolute; opacity: 0; pointer-events: none; }
+.choice-body { display: flex; align-items: center; gap: 12px; border: 2px solid #ece3dd; border-radius: 14px; padding: 14px 16px; background: #fff; transition: all .15s; height: 100%; }
+.choice-body > .icon { color: var(--muted); width: 24px; height: 24px; }
+.choice-text { flex: 1; line-height: 1.3; }
+.choice-text b { display: block; color: var(--ink); }
+.choice-text small { color: var(--muted); }
+.choice-price { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.choice-card:hover .choice-body { border-color: #f5b8c6; }
+.choice-card input:checked + .choice-body { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px rgba(255,107,139,.15); }
+.choice-card input:checked + .choice-body > .icon { color: var(--primary); }
+.choice-card input:focus-visible + .choice-body { outline: 3px solid var(--sky); }
+.sum-row .free { color: var(--mint); }
+.confirm-block { border: 1.5px solid #f0e6e0; border-radius: 16px; padding: 16px 18px; margin-top: 16px; }
+.confirm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.confirm-head h5 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.confirm-head h5 .icon { color: var(--primary); }
+.confirm-head a { font-weight: 800; font-size: 14px; }
+.confirm-list { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+.confirm-list dt { color: var(--muted); font-weight: 600; }
+.confirm-list dd { margin: 0; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+.bank-box { text-align: left; background: var(--sun-soft); border-radius: 16px; padding: 16px 18px; margin: 0 0 22px; }
+.bank-box > b { color: var(--ink); }
+.bank-box small { color: var(--muted); }
+.bank-box .confirm-list { margin-top: 10px; }
+.btn-ghost.btn-block { display: flex; }
+@media (max-width: 600px) {
+    .choice-grid { grid-template-columns: 1fr; }
+    .confirm-list { grid-template-columns: 100px minmax(0, 1fr); }
+}

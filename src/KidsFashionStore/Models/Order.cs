@@ -29,6 +29,9 @@ namespace KidsFashionStore.Models
         public decimal TotalAmount { get; set; }
         public string Status { get; set; }
         public string Note { get; set; }
+        public string PaymentMethod { get; set; }
+        public string ShippingMethod { get; set; }
+        public decimal ShippingFee { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
