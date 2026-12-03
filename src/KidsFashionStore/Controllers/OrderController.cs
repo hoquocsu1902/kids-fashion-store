@@ -10,54 +10,97 @@ namespace KidsFashionStore.Controllers
 {
     public class OrderController : BaseController
     {
+        // =====================================================================
+        // ĐẶT HÀNG 3 BƯỚC:
+        //   (1) GET  Checkout : nhập người nhận + chọn thanh toán + chọn giao hàng
+        //   (2) POST Checkout : kiểm tra dữ liệu -> lưu tạm vào Session -> sang Confirm
+        //   (3) GET  Confirm  : hiện lại toàn bộ thông tin để khách xác nhận
+        //       POST Confirm  : khách bấm "Xác nhận đặt hàng" -> lưu đơn (transaction)
+        // =====================================================================
+
         // GET /Order/Checkout - chưa đăng nhập thì sang Login, xong quay lại đây
         public ActionResult Checkout()
         {
-            if (!CurrentUserId.HasValue)
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Order") });
+            var guard = CheckoutGuard();
+            if (guard != null) return guard;
 
-            var cart = CartSession.Get(Session);
-            if (!cart.Any())
+            // Quay lại từ trang xác nhận (bấm "Sửa thông tin") -> giữ nguyên những gì đã nhập
+            var model = Session[SessionKeys.PendingCheckout] as CheckoutViewModel;
+            if (model == null)
             {
-                TempData["Error"] = "Giỏ hàng đang trống.";
-                return RedirectToAction("Index", "Cart");
+                var user = db.Users.Find(CurrentUserId.Value);
+                model = new CheckoutViewModel
+                {
+                    ReceiverName = user.FullName,
+                    Phone = user.Phone,
+                    ShippingAddress = user.Address,
+                    PaymentMethod = OrderOptions.Cod,          // mặc định
+                    ShippingMethod = OrderOptions.Standard
+                };
             }
 
-            var user = db.Users.Find(CurrentUserId.Value);
-            if (user == null)
-            {
-                Session.Remove(SessionKeys.UserId);
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Order") });
-            }
-
+            FillSummary(model.ShippingMethod);
             ViewBag.Title = "Đặt hàng";
-            ViewBag.Cart = cart;
-            ViewBag.Total = cart.Sum(i => i.Total);
-            return View(new CheckoutViewModel
-            {
-                ReceiverName = user.FullName,
-                Phone = user.Phone,
-                ShippingAddress = user.Address
-            });
+            return View(model);
         }
 
+        // POST /Order/Checkout - kiểm tra thông tin rồi chuyển sang bước xác nhận (CHƯA lưu đơn)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Checkout(CheckoutViewModel model)
         {
-            if (!CurrentUserId.HasValue)
-                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Order") });
+            var guard = CheckoutGuard();
+            if (guard != null) return guard;
 
-            var cart = CartSession.Get(Session);
-            if (!cart.Any()) return RedirectToAction("Index", "Cart");
+            if (!OrderOptions.IsValidPayment(model.PaymentMethod))
+                ModelState.AddModelError("PaymentMethod", "Phương thức thanh toán không hợp lệ.");
+            if (!OrderOptions.IsValidShipping(model.ShippingMethod))
+                ModelState.AddModelError("ShippingMethod", "Hình thức giao hàng không hợp lệ.");
 
             if (!ModelState.IsValid)
             {
+                FillSummary(model.ShippingMethod);
                 ViewBag.Title = "Đặt hàng";
-                ViewBag.Cart = cart;
-                ViewBag.Total = cart.Sum(i => i.Total);
                 return View(model);
             }
+
+            model.ReceiverName = model.ReceiverName.Trim();
+            model.Phone = model.Phone.Trim();
+            model.ShippingAddress = model.ShippingAddress.Trim();
+            model.Note = string.IsNullOrWhiteSpace(model.Note) ? null : model.Note.Trim();
+            Session[SessionKeys.PendingCheckout] = model;      // lưu tạm, chờ khách xác nhận
+
+            return RedirectToAction("Confirm");
+        }
+
+        // GET /Order/Confirm - hiện lại toàn bộ thông tin đơn trước khi lưu
+        public ActionResult Confirm()
+        {
+            var guard = CheckoutGuard();
+            if (guard != null) return guard;
+
+            var model = Session[SessionKeys.PendingCheckout] as CheckoutViewModel;
+            if (model == null) return RedirectToAction("Checkout");
+
+            FillSummary(model.ShippingMethod);
+            ViewBag.Title = "Xác nhận đơn hàng";
+            return View(model);
+        }
+
+        // POST /Order/Confirm - khách bấm "Xác nhận đặt hàng": lưu đơn + trừ tồn kho trong 1 transaction
+        [HttpPost, ActionName("Confirm")]
+        [ValidateAntiForgeryToken]
+        public ActionResult PlaceOrder()
+        {
+            var guard = CheckoutGuard();
+            if (guard != null) return guard;
+
+            // Lấy thông tin đã kiểm tra ở bước 2 từ Session (không tin dữ liệu ẩn gửi lên từ form)
+            var model = Session[SessionKeys.PendingCheckout] as CheckoutViewModel;
+            if (model == null) return RedirectToAction("Checkout");
+
+            var cart = CartSession.Get(Session);
+            var shippingFee = OrderOptions.ShippingFee(model.ShippingMethod);
 
             Order order;
             using (var tx = db.Database.BeginTransaction())
@@ -68,10 +111,13 @@ namespace KidsFashionStore.Controllers
                     {
                         UserId = CurrentUserId.Value,
                         OrderDate = DateTime.Now,
-                        ReceiverName = model.ReceiverName.Trim(),
-                        Phone = model.Phone.Trim(),
-                        ShippingAddress = model.ShippingAddress.Trim(),
-                        Note = string.IsNullOrWhiteSpace(model.Note) ? null : model.Note.Trim(),
+                        ReceiverName = model.ReceiverName,
+                        Phone = model.Phone,
+                        ShippingAddress = model.ShippingAddress,
+                        Note = model.Note,
+                        PaymentMethod = model.PaymentMethod,
+                        ShippingMethod = model.ShippingMethod,
+                        ShippingFee = shippingFee,
                         Status = OrderStatus.Pending,
                         TotalAmount = 0
                     };
@@ -102,6 +148,7 @@ namespace KidsFashionStore.Controllers
                         });
                         order.TotalAmount += unitPrice * item.Quantity;
                     }
+                    order.TotalAmount += shippingFee;                            // tổng = tiền hàng + phí giao
 
                     db.Orders.Add(order);
                     db.SaveChanges();
@@ -115,7 +162,40 @@ namespace KidsFashionStore.Controllers
             }
 
             CartSession.Clear(Session);
+            Session.Remove(SessionKeys.PendingCheckout);
             return RedirectToAction("Success", new { id = order.OrderId });
+        }
+
+        // Điều kiện chung của 3 bước: phải đăng nhập và giỏ phải có hàng
+        private ActionResult CheckoutGuard()
+        {
+            if (!CurrentUserId.HasValue)
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Order") });
+
+            if (db.Users.Find(CurrentUserId.Value) == null)
+            {
+                Session.Remove(SessionKeys.UserId);
+                return RedirectToAction("Login", "Account", new { returnUrl = Url.Action("Checkout", "Order") });
+            }
+
+            if (!CartSession.Get(Session).Any())
+            {
+                TempData["Error"] = "Giỏ hàng đang trống.";
+                return RedirectToAction("Index", "Cart");
+            }
+            return null;
+        }
+
+        // Dữ liệu cho khung tóm tắt đơn: giỏ, tạm tính, phí giao, tổng cộng
+        private void FillSummary(string shippingMethod)
+        {
+            var cart = CartSession.Get(Session);
+            var subtotal = cart.Sum(i => i.Total);
+            var fee = OrderOptions.ShippingFee(shippingMethod);
+            ViewBag.Cart = cart;
+            ViewBag.Subtotal = subtotal;
+            ViewBag.ShippingFee = fee;
+            ViewBag.Total = subtotal + fee;
         }
 
         // GET /Order/Success/5

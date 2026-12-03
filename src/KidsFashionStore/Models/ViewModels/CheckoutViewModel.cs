@@ -2,6 +2,7 @@
 
 namespace KidsFashionStore.Models.ViewModels
 {
+    [System.Serializable]
     public class CheckoutViewModel
     {
         [Required(ErrorMessage = "Vui lòng nhập tên người nhận")]
@@ -22,5 +23,13 @@ namespace KidsFashionStore.Models.ViewModels
         [StringLength(255, ErrorMessage = "Ghi chú tối đa 255 ký tự")]
         [Display(Name = "Ghi chú")]
         public string Note { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng chọn phương thức thanh toán")]
+        [Display(Name = "Phương thức thanh toán")]
+        public string PaymentMethod { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng chọn hình thức giao hàng")]
+        [Display(Name = "Hình thức giao hàng")]
+        public string ShippingMethod { get; set; }
     }
 }

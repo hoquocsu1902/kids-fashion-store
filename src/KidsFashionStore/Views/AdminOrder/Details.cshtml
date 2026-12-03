@@ -14,6 +14,8 @@
             <tr><th>Người nhận</th><td>@Model.ReceiverName</td></tr>
             <tr><th>SĐT</th><td>@Model.Phone</td></tr>
             <tr><th>Địa chỉ giao</th><td>@Model.ShippingAddress</td></tr>
+            <tr><th>Giao hàng</th><td>@OrderOptions.ShippingLabel(Model.ShippingMethod)</td></tr>
+            <tr><th>Thanh toán</th><td>@OrderOptions.PaymentLabel(Model.PaymentMethod)@(Model.PaymentMethod == OrderOptions.BankTransfer ? " – nội dung CK: " + OrderOptions.TransferContent(Model.OrderId) : "")</td></tr>
             <tr><th>Ghi chú</th><td>@(string.IsNullOrEmpty(Model.Note) ? "-" : Model.Note)</td></tr>
             <tr><th>Trạng thái</th><td><span class="@OrderStatus.CssClass(Model.Status)">@OrderStatus.Label(Model.Status)</span></td></tr>
         </table>
@@ -71,6 +73,7 @@
             }
             </tbody>
             <tfoot>
+                <tr><td colspan="5" class="num">Phí giao hàng</td><td class="num">@(Model.ShippingFee == 0 ? "Miễn phí" : AdminFormat.Money(Model.ShippingFee))</td></tr>
                 <tr><td colspan="5" class="num"><strong>Tổng cộng</strong></td><td class="num"><strong>@AdminFormat.Money(Model.TotalAmount)</strong></td></tr>
             </tfoot>
         </table>

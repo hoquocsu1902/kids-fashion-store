@@ -5,13 +5,7 @@
     var noImg = Url.Content("~/Content/images/no-image.png");
     var notes = ViewBag.Notes as List<string> ?? new List<string>();
 }
-<div class="steps">
-    <span class="step current"><span class="num">1</span> Giỏ hàng</span>
-    <span class="step-line"></span>
-    <span class="step"><span class="num">2</span> Thông tin nhận hàng</span>
-    <span class="step-line"></span>
-    <span class="step"><span class="num">3</span> Hoàn tất</span>
-</div>
+@Html.Partial("_CheckoutSteps", 1)
 
 @foreach (var n in notes)
 {
@@ -74,10 +68,10 @@ else
         <aside class="box summary">
             <h5>Tóm tắt đơn hàng</h5>
             <div class="sum-row"><span>Tạm tính (@ViewBag.TotalQuantity sản phẩm)</span><b>@AdminFormat.Money((decimal)ViewBag.TotalAmount)</b></div>
-            <div class="sum-row"><span>Phí giao hàng</span><b style="color:var(--mint)">Miễn phí</b></div>
+            <div class="sum-row"><span>Phí giao hàng</span><b>Chọn ở bước sau</b></div>
             <div class="sum-row total"><span>Tổng cộng</span><span class="price">@AdminFormat.Money((decimal)ViewBag.TotalAmount)</span></div>
             <a class="btn-kid btn-lg" href="@Url.Action("Checkout", "Order")">Tiến hành đặt hàng @Icon.Get("arrow")</a>
-            <div class="note">@Icon.Get("cash") Thanh toán khi nhận hàng (COD)</div>
+            <div class="note">@Icon.Get("cash") Thanh toán COD hoặc chuyển khoản</div>
             <div class="note">@Icon.Get("refresh") Đổi size miễn phí trong 7 ngày</div>
         </aside>
     </div>
