@@ -46,6 +46,10 @@
             {
                 <p class="mb-0"><span class="text-muted">Ghi chú:</span> @Model.Note</p>
             }
+            @if (Model.PaymentMethod == OrderOptions.BankTransfer && Model.Status == OrderStatus.Pending)
+            {
+                <div class="mt-3">@Html.Partial("_BankTransferBox", Model)</div>
+            }
         </div>
 
         <div class="box">

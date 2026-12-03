@@ -20,16 +20,7 @@
     </div>
     @if (Model.PaymentMethod == OrderOptions.BankTransfer)
     {
-        <div class="bank-box">
-            <b>Thông tin chuyển khoản</b> <small>(tài khoản demo của đồ án)</small>
-            <dl class="confirm-list">
-                <dt>Ngân hàng</dt><dd>@OrderOptions.BankName</dd>
-                <dt>Số tài khoản</dt><dd>@OrderOptions.BankAccount</dd>
-                <dt>Chủ tài khoản</dt><dd>@OrderOptions.BankOwner</dd>
-                <dt>Số tiền</dt><dd><b>@AdminFormat.Money(Model.TotalAmount)</b></dd>
-                <dt>Nội dung</dt><dd><b>@OrderOptions.TransferContent(Model.OrderId)</b></dd>
-            </dl>
-        </div>
+        @Html.Partial("_BankTransferBox", Model)
     }
     <div class="d-flex gap-2 justify-content-center flex-wrap">
         <a class="btn-kid" href="@Url.Action("Detail", "Order", new { id = Model.OrderId })">Xem chi tiết đơn</a>
