@@ -36,10 +36,11 @@ namespace KidsFashionStore.Helpers
             { Express,  new ShippingOption { Label = "Giao hàng nhanh",      Time = "1 – 2 ngày", Fee = 30000 } }
         };
 
-        // Tài khoản nhận chuyển khoản (thông tin demo của đồ án)
-        public const string BankName = "Ngân hàng demo";
-        public const string BankAccount = "0123 456 789";
-        public const string BankOwner = "CUA HANG KIDSFASHION";
+        // Tài khoản nhận chuyển khoản + mã VietQR (quét bằng app ngân hàng bất kỳ)
+        public const string BankName = "MB Bank (Ngân hàng TMCP Quân đội)";
+        public const string BankAccount = "028424822222";
+        public const string BankOwner = "HO QUOC SU";
+        public const string BankQrImage = "~/Content/images/payment/vietqr-mb.png";
 
         public static bool IsValidPayment(string code) { return code != null && PaymentMethods.ContainsKey(code); }
         public static bool IsValidShipping(string code) { return code != null && ShippingMethods.ContainsKey(code); }

@@ -1,0 +1,20 @@
+﻿@model KidsFashionStore.Models.Order
+@using KidsFashionStore.Helpers
+@* Khung thanh toán chuyển khoản: mã VietQR + thông tin tài khoản + số tiền, nội dung cần nhập *@
+<div class="bank-box">
+    <b>Thanh toán chuyển khoản</b>
+    <small>Mở app ngân hàng, quét mã rồi nhập đúng số tiền và nội dung bên dưới.</small>
+    <div class="bank-grid">
+        <div class="bank-qr">
+            <img src="@Url.Content(OrderOptions.BankQrImage)" alt="Mã VietQR tài khoản @OrderOptions.BankAccount" />
+        </div>
+        <dl class="confirm-list">
+            <dt>Ngân hàng</dt><dd>@OrderOptions.BankName</dd>
+            <dt>Số tài khoản</dt><dd><b>@OrderOptions.BankAccount</b></dd>
+            <dt>Chủ tài khoản</dt><dd>@OrderOptions.BankOwner</dd>
+            <dt>Số tiền</dt><dd><b>@AdminFormat.Money(Model.TotalAmount)</b></dd>
+            <dt>Nội dung</dt><dd><b>@OrderOptions.TransferContent(Model.OrderId)</b></dd>
+        </dl>
+    </div>
+    <small>Đơn được xác nhận sau khi cửa hàng nhận được tiền.</small>
+</div>

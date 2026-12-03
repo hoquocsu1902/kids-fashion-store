@@ -319,6 +319,7 @@
     <Compile Include="Models\ViewModels\ProductViewModels.cs" />
     <Content Include="Content\admin.css" />
     <Content Include="Content\images\no-image.png" />
+    <Content Include="Content\images\payment\vietqr-mb.png" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
     <Content Include="Views\AdminCategory\Create.cshtml" />
@@ -341,6 +342,7 @@
     <Content Include="Views\Order\Detail.cshtml" />
     <Content Include="Views\Order\History.cshtml" />
     <Content Include="Views\Order\Success.cshtml" />
+    <Content Include="Views\Order\_BankTransferBox.cshtml" />
     <Content Include="Views\Product\Detail.cshtml" />
     <Content Include="Views\Product\Index.cshtml" />
     <Content Include="Views\Promotion\Create.cshtml" />
