@@ -18,7 +18,11 @@
 | ST06 | Add to cart | Thêm đúng variant + quantity | Sử |
 | ST07 | Update/Delete cart | Tổng tiền/tổng số lượng cập nhật đúng | Sử |
 | ST08 | Checkout chưa login | Redirect Login | Sử |
-| ST09 | Checkout hợp lệ | Orders + OrderDetails được tạo | Sử |
+| ST09 | Checkout hợp lệ | Sang trang Xác nhận; CHƯA tạo đơn cho tới khi bấm "Xác nhận đặt hàng" | Sử |
+| ST09a | Chọn giao hàng nhanh | Phí 30.000 ₫, tổng cộng cập nhật ngay; đơn lưu ShippingFee = 30000 | Sử |
+| ST09b | Chọn chuyển khoản | Trang hoàn tất hiện số tài khoản + nội dung "KF{mã đơn}"; đơn lưu PaymentMethod = BankTransfer | Sử |
+| ST09c | Bấm "Sửa thông tin" ở trang xác nhận | Quay về form, giữ nguyên dữ liệu đã nhập | Sử |
+| ST09d | Xác nhận đặt hàng | Orders + OrderDetails được tạo, tồn kho giảm, giỏ hàng trống | Sử |
 | ST10 | Admin authorization | Customer không vào được trang Admin | Tú |
 | ST11 | CRUD Product | Create/Edit/Delete/List đúng DB | Tú |
 | ST12 | Order status | Admin cập nhật và hiển thị đúng | Tú |

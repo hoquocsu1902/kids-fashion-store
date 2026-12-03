@@ -1,0 +1,22 @@
+﻿@using KidsFashionStore.Helpers
+@using KidsFashionStore.Models.Cart
+@{
+    // Khung tóm tắt đơn dùng chung cho bước Thông tin và bước Xác nhận
+    var cart = (List<CartItem>)ViewBag.Cart;
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var fee = (decimal)ViewBag.ShippingFee;
+}
+<h5>Đơn hàng (@(cart.Sum(i => i.Quantity)) sản phẩm)</h5>
+<div class="summary-items">
+    @foreach (var i in cart)
+    {
+        <div class="summary-item">
+            <img src="@(string.IsNullOrEmpty(i.Image) ? noImg : Url.Content(i.Image))" alt="@i.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+            <div><b>@i.ProductName</b><small>Size @i.Size · @i.Color · x@(i.Quantity)</small></div>
+            <b>@AdminFormat.Money(i.Total)</b>
+        </div>
+    }
+</div>
+<div class="sum-row"><span>Tạm tính</span><b id="sumSubtotal" data-value="@((decimal)ViewBag.Subtotal)">@AdminFormat.Money((decimal)ViewBag.Subtotal)</b></div>
+<div class="sum-row"><span>Phí giao hàng</span><b id="sumFee" class="@(fee == 0 ? "free" : "")">@(fee == 0 ? "Miễn phí" : AdminFormat.Money(fee))</b></div>
+<div class="sum-row total"><span>Tổng cộng</span><span class="price" id="sumTotal">@AdminFormat.Money((decimal)ViewBag.Total)</span></div>

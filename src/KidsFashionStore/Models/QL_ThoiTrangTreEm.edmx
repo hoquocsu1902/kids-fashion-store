@@ -38,6 +38,9 @@
           <Property Name="TotalAmount" Type="decimal" Precision="18" Scale="0" Nullable="false" />
           <Property Name="Status" Type="varchar" MaxLength="20" Nullable="false" />
           <Property Name="Note" Type="nvarchar" MaxLength="255" />
+          <Property Name="PaymentMethod" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="ShippingMethod" Type="varchar" MaxLength="20" Nullable="false" />
+          <Property Name="ShippingFee" Type="decimal" Precision="18" Scale="0" Nullable="false" />
         </EntityType>
         <EntityType Name="ProductImages">
           <Key>
@@ -304,6 +307,9 @@
           <Property Name="TotalAmount" Type="Decimal" Precision="18" Scale="0" Nullable="false" />
           <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="Note" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="PaymentMethod" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ShippingMethod" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ShippingFee" Type="Decimal" Precision="18" Scale="0" Nullable="false" />
           <NavigationProperty Name="OrderDetails" Relationship="Self.FK_Details_Orders" FromRole="Orders" ToRole="OrderDetails" />
           <NavigationProperty Name="User" Relationship="Self.FK_Orders_Users" FromRole="Orders" ToRole="Users" />
         </EntityType>
@@ -545,6 +551,9 @@
                 <ScalarProperty Name="TotalAmount" ColumnName="TotalAmount" />
                 <ScalarProperty Name="Status" ColumnName="Status" />
                 <ScalarProperty Name="Note" ColumnName="Note" />
+                <ScalarProperty Name="PaymentMethod" ColumnName="PaymentMethod" />
+                <ScalarProperty Name="ShippingMethod" ColumnName="ShippingMethod" />
+                <ScalarProperty Name="ShippingFee" ColumnName="ShippingFee" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

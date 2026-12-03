@@ -46,6 +46,9 @@ namespace KidsFashionStore.Models.ViewModels.Admin
         public string Phone { get; set; }
         public string ShippingAddress { get; set; }
         public string Note { get; set; }
+        public string PaymentMethod { get; set; }
+        public string ShippingMethod { get; set; }
+        public decimal ShippingFee { get; set; }
         public decimal TotalAmount { get; set; }
         public string Status { get; set; }
         public List<OrderLineViewModel> Lines { get; set; }
