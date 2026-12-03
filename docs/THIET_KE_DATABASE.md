@@ -2,11 +2,14 @@
 
 > Owner: **Hồ Quốc Sử**. Chỉ Sử được sửa schema. Thành viên khác cần field mới → tạo issue.
 > Script chuẩn: [`../Database/QL_ThoiTrangTreEm.sql`](../Database/QL_ThoiTrangTreEm.sql) (chạy lại được nhiều lần).
-> Phiên bản schema: **v1.0**
+> Bản vẽ ERD: [`ERD.md`](ERD.md) (Mermaid) · [`ERD.dbml`](ERD.dbml) (dán vào dbdiagram.io).
+> Phiên bản schema: **v1.1**
 
 ---
 
 ## 1. Sơ đồ quan hệ (ERD logic)
+
+> Sơ đồ đầy đủ kèm thuộc tính từng bảng: [`ERD.md`](ERD.md).
 
 ```
 Users ──1─N──> Orders ──1─N──> OrderDetails ──N─1──> ProductVariants ──N─1──> Products
@@ -29,7 +32,7 @@ Luồng: Users(1) → Orders(N) → OrderDetails(N) → ProductVariants(N) → P
 | 3 | `Products` | `ProductId` PK | ProductName, CategoryId (FK), Price, Description, MainImage, Gender, CreatedDate, IsActive | N–1 `Categories`; 1–N `ProductVariants`, `ProductImages` |
 | 4 | `ProductVariants` | `VariantId` PK | ProductId (FK), Size, Color, StockQuantity | N–1 `Products`; 1–N `OrderDetails` |
 | 5 | `ProductImages` | `ImageId` PK | ProductId (FK), ImageUrl, SortOrder | N–1 `Products` |
-| 6 | `Orders` | `OrderId` PK | UserId (FK), OrderDate, ReceiverName, Phone, ShippingAddress, TotalAmount, Status, Note | N–1 `Users`; 1–N `OrderDetails` |
+| 6 | `Orders` | `OrderId` PK | UserId (FK), OrderDate, ReceiverName, Phone, ShippingAddress, TotalAmount, Status, Note, PaymentMethod, ShippingMethod, ShippingFee | N–1 `Users`; 1–N `OrderDetails` |
 | 7 | `OrderDetails` | `OrderDetailId` PK | OrderId (FK), VariantId (FK), Quantity, UnitPrice | N–1 `Orders`; N–1 `ProductVariants` |
 | 8 | `Promotions` | `PromotionId` PK | PromotionName, DiscountPercent, StartDate, EndDate, IsActive | N–N `Products` qua bảng nối |
 | 9 | `ProductPromotions` | `ProductId` + `PromotionId` PK | Hai khóa ngoại | Bảng nối N–N |
@@ -83,6 +86,7 @@ Mọi thay đổi schema phải được ghi vào đây **và** cập nhật tro
 | Phiên bản | Ngày | Người thực hiện | Thay đổi | Lý do |
 |---|---|---|---|---|
 | v1.0 | 15/09/2026 | Sử | Tạo 9 bảng + ràng buộc + seed dữ liệu mẫu | Baseline theo kế hoạch |
+| v1.1 | 03/12/2026 | Sử | `Orders` thêm `PaymentMethod` (COD/BankTransfer), `ShippingMethod` (Standard/Express), `ShippingFee` + CHECK; `TotalAmount` = tiền hàng + phí giao | Đặt hàng có tùy chọn thanh toán/giao hàng và bước xác nhận |
 | | | | | |
 
 **Quy trình đổi schema:**

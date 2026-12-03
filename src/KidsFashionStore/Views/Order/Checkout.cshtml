@@ -1,0 +1,105 @@
+﻿@model KidsFashionStore.Models.ViewModels.CheckoutViewModel
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Đặt hàng";
+}
+@Html.Partial("_CheckoutSteps", 2)
+
+@using (Html.BeginForm("Checkout", "Order", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <div class="checkout-layout">
+        <div class="box">
+            <h1 class="page-title" style="font-size:24px">Thông tin nhận hàng</h1>
+            <p class="text-muted">Thông tin đã được điền sẵn từ tài khoản, bạn có thể sửa cho đơn này.</p>
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    @Html.LabelFor(m => m.ReceiverName, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.ReceiverName, new { @class = "form-control", autocomplete = "name" })
+                    @Html.ValidationMessageFor(m => m.ReceiverName, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-sm-6">
+                    @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", autocomplete = "tel" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.ShippingAddress, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control", rows = 2, autocomplete = "street-address" })
+                    @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-12">
+                    @Html.LabelFor(m => m.Note, new { @class = "form-label" })
+                    @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = 2, placeholder = "Ví dụ: giao giờ hành chính, gọi trước khi giao..." })
+                    @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <h5 class="mt-4">Hình thức giao hàng</h5>
+            <div class="choice-grid" role="radiogroup" aria-label="Hình thức giao hàng">
+                @foreach (var s in OrderOptions.ShippingMethods)
+                {
+                    <label class="choice-card">
+                        @Html.RadioButtonFor(m => m.ShippingMethod, s.Key, new { data_fee = s.Value.Fee.ToString("0") })
+                        <span class="choice-body">
+                            @Icon.Get("truck")
+                            <span class="choice-text">
+                                <b>@s.Value.Label</b>
+                                <small>Nhận hàng trong @s.Value.Time</small>
+                            </span>
+                            <span class="choice-price">@(s.Value.Fee == 0 ? "Miễn phí" : AdminFormat.Money(s.Value.Fee))</span>
+                        </span>
+                    </label>
+                }
+            </div>
+            @Html.ValidationMessageFor(m => m.ShippingMethod, "", new { @class = "text-danger" })
+
+            <h5 class="mt-4">Phương thức thanh toán</h5>
+            <div class="choice-grid" role="radiogroup" aria-label="Phương thức thanh toán">
+                @foreach (var p in OrderOptions.PaymentMethods)
+                {
+                    <label class="choice-card">
+                        @Html.RadioButtonFor(m => m.PaymentMethod, p.Key)
+                        <span class="choice-body">
+                            @Icon.Get(p.Key == OrderOptions.Cod ? "cash" : "shield")
+                            <span class="choice-text">
+                                <b>@p.Value</b>
+                                <small>@(p.Key == OrderOptions.Cod ? "Trả tiền mặt khi nhận hàng" : "Thông tin chuyển khoản hiện sau khi đặt")</small>
+                            </span>
+                        </span>
+                    </label>
+                }
+            </div>
+            @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger" })
+
+            <a class="fw-bold d-inline-block mt-3" href="@Url.Action("Index", "Cart")">← Quay lại giỏ hàng</a>
+        </div>
+
+        <aside class="box summary">
+            @Html.Partial("_OrderSummary")
+            <button type="submit" class="btn-kid btn-lg">Tiếp tục: xác nhận đơn @Icon.Get("arrow")</button>
+            <div class="note">@Icon.Get("shield") Bạn sẽ xem lại toàn bộ đơn trước khi đặt</div>
+        </aside>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        // Đổi hình thức giao hàng -> cập nhật phí giao và tổng tiền ngay (server vẫn tính lại khi lưu)
+        (function () {
+            var sub = parseFloat(document.getElementById("sumSubtotal").getAttribute("data-value")) || 0;
+            var feeEl = document.getElementById("sumFee"), totalEl = document.getElementById("sumTotal");
+            function money(v) { return v.toLocaleString("vi-VN") + " ₫"; }
+            function update() {
+                var r = document.querySelector("input[name=ShippingMethod]:checked");
+                var fee = r ? parseFloat(r.getAttribute("data-fee")) || 0 : 0;
+                feeEl.textContent = fee === 0 ? "Miễn phí" : money(fee);
+                feeEl.className = fee === 0 ? "free" : "";
+                totalEl.textContent = money(sub + fee);
+            }
+            document.querySelectorAll("input[name=ShippingMethod]").forEach(function (r) { r.addEventListener("change", update); });
+        })();
+    </script>
+}

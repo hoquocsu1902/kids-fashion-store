@@ -1,0 +1,96 @@
+﻿@model KidsFashionStore.Models.Order
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Đơn hàng #" + Model.OrderId;
+    ViewBag.AccountTab = "orders";
+    var noImg = Url.Content("~/Content/images/no-image.png");
+    var flow = new[] { OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Shipping, OrderStatus.Completed };
+    var reached = Array.IndexOf(flow, Model.Status);
+}
+<div class="account-layout">
+    @Html.Partial("_AccountMenu")
+    <div>
+        <div class="box mb-3">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <h1 class="page-title" style="font-size:24px">Đơn hàng #@Model.OrderId</h1>
+                    <span class="text-muted">Đặt lúc @Model.OrderDate.ToString("HH:mm, dd/MM/yyyy")</span>
+                </div>
+                <span class="@OrderStatus.CssClass(Model.Status)">@OrderStatus.Label(Model.Status)</span>
+            </div>
+            @if (Model.Status == OrderStatus.Cancelled)
+            {
+                <div class="alert alert-danger mt-3 mb-0">Đơn hàng đã được hủy.</div>
+            }
+            else
+            {
+                <div class="order-timeline mt-3">
+                    @for (int i = 0; i < flow.Length; i++)
+                    {
+                        <span class="@(i <= reached ? "on" : "")">@(i + 1). @OrderStatus.Label(flow[i])</span>
+                    }
+                </div>
+            }
+            <div class="order-meta mb-0">
+                <div><small>Người nhận</small><b>@Model.ReceiverName</b></div>
+                <div><small>Điện thoại</small><b>@Model.Phone</b></div>
+                <div><small>Thanh toán</small><b>@OrderOptions.PaymentLabel(Model.PaymentMethod)</b></div>
+            </div>
+            <div class="order-meta mb-0 mt-2">
+                <div><small>Giao hàng</small><b>@OrderOptions.ShippingLabel(Model.ShippingMethod)</b></div>
+                <div><small>Phí giao hàng</small><b>@(Model.ShippingFee == 0 ? "Miễn phí" : AdminFormat.Money(Model.ShippingFee))</b></div>
+                <div><small>Mã đơn</small><b>#@Model.OrderId</b></div>
+            </div>
+            <p class="mt-3 mb-0"><span class="text-muted">Địa chỉ giao hàng:</span> @Model.ShippingAddress</p>
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <p class="mb-0"><span class="text-muted">Ghi chú:</span> @Model.Note</p>
+            }
+        </div>
+
+        <div class="box">
+            <div class="table-responsive">
+                <table class="table-kid">
+                    <thead>
+                        <tr><th>Sản phẩm</th><th>Đơn giá</th><th>SL</th><th class="text-end">Thành tiền</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.OrderDetails)
+                        {
+                            var p = d.ProductVariant.Product;
+                            <tr>
+                                <td>
+                                    <div class="line-item">
+                                        <img src="@(string.IsNullOrEmpty(p.MainImage) ? noImg : Url.Content(p.MainImage))" alt="" onerror="this.onerror=null;this.src='@noImg'" />
+                                        <div>
+                                            <a class="fw-bold" href="@Url.Action("Detail", "Product", new { id = p.ProductId })">@p.ProductName</a><br />
+                                            <small class="text-muted">Size @d.ProductVariant.Size · @d.ProductVariant.Color</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@AdminFormat.Money(d.UnitPrice)</td>
+                                <td>@d.Quantity</td>
+                                <td class="text-end"><b>@AdminFormat.Money(d.UnitPrice * d.Quantity)</b></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="sum-row"><span>Tạm tính</span><b>@AdminFormat.Money(Model.TotalAmount - Model.ShippingFee)</b></div>
+            <div class="sum-row"><span>Phí giao hàng</span><b>@(Model.ShippingFee == 0 ? "Miễn phí" : AdminFormat.Money(Model.ShippingFee))</b></div>
+            <div class="sum-row total"><span>Tổng cộng</span><span class="price">@AdminFormat.Money(Model.TotalAmount)</span></div>
+
+            <div class="d-flex gap-2 align-items-center mt-3">
+                <a class="fw-bold" href="@Url.Action("History", "Order")">← Danh sách đơn</a>
+                @if (Model.Status == OrderStatus.Pending)
+                {
+                    using (Html.BeginForm("Cancel", "Order", new { id = Model.OrderId }, FormMethod.Post, new { @class = "ms-auto" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-ghost" onclick="return confirm('Hủy đơn hàng này?')">Hủy đơn hàng</button>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

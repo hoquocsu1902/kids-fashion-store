@@ -1,0 +1,64 @@
+﻿@model KidsFashionStore.Models.ViewModels.CheckoutViewModel
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Xác nhận đơn hàng";
+}
+@Html.Partial("_CheckoutSteps", 3)
+
+<div class="checkout-layout">
+    <div class="box">
+        <h1 class="page-title" style="font-size:24px">Xác nhận đơn hàng</h1>
+        <p class="text-muted">Vui lòng kiểm tra lại thông tin. Đơn hàng chỉ được lưu khi bạn bấm <b>Xác nhận đặt hàng</b>.</p>
+
+        <div class="confirm-block">
+            <div class="confirm-head">
+                <h5>@Icon.Get("pin") Người nhận</h5>
+                <a href="@Url.Action("Checkout")">Sửa</a>
+            </div>
+            <dl class="confirm-list">
+                <dt>Họ tên</dt><dd>@Model.ReceiverName</dd>
+                <dt>Điện thoại</dt><dd>@Model.Phone</dd>
+                <dt>Địa chỉ</dt><dd>@Model.ShippingAddress</dd>
+                <dt>Ghi chú</dt><dd>@(string.IsNullOrEmpty(Model.Note) ? "(không có)" : Model.Note)</dd>
+            </dl>
+        </div>
+
+        <div class="confirm-block">
+            <div class="confirm-head">
+                <h5>@Icon.Get("truck") Giao hàng và thanh toán</h5>
+                <a href="@Url.Action("Checkout")">Sửa</a>
+            </div>
+            <dl class="confirm-list">
+                <dt>Giao hàng</dt><dd>@OrderOptions.ShippingLabel(Model.ShippingMethod)</dd>
+                <dt>Phí giao hàng</dt><dd>@(OrderOptions.ShippingFee(Model.ShippingMethod) == 0 ? "Miễn phí" : AdminFormat.Money(OrderOptions.ShippingFee(Model.ShippingMethod)))</dd>
+                <dt>Thanh toán</dt><dd>@OrderOptions.PaymentLabel(Model.PaymentMethod)</dd>
+            </dl>
+            @if (Model.PaymentMethod == OrderOptions.BankTransfer)
+            {
+                <div class="alert alert-warning mb-0 mt-2">Sau khi đặt, trang hoàn tất sẽ hiện số tài khoản và nội dung chuyển khoản. Đơn được xác nhận khi cửa hàng nhận được tiền.</div>
+            }
+        </div>
+    </div>
+
+    <aside class="box summary">
+        @Html.Partial("_OrderSummary")
+        @using (Html.BeginForm("Confirm", "Order", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-kid btn-lg" id="placeOrder">@Icon.Get("check") Xác nhận đặt hàng</button>
+        }
+        <a class="btn-ghost btn-block mt-2" href="@Url.Action("Checkout")">← Sửa thông tin</a>
+        <div class="note">@Icon.Get("refresh") Đổi size miễn phí trong 7 ngày</div>
+    </aside>
+</div>
+
+@section scripts {
+    <script>
+        // Chặn bấm 2 lần (tạo trùng đơn)
+        document.querySelector("#placeOrder").closest("form").addEventListener("submit", function () {
+            var b = document.getElementById("placeOrder");
+            b.disabled = true;
+            b.textContent = "Đang đặt hàng...";
+        });
+    </script>
+}

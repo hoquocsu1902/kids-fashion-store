@@ -1,0 +1,38 @@
+﻿@model KidsFashionStore.Models.Order
+@using KidsFashionStore.Helpers
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+@Html.Partial("_CheckoutSteps", 4)
+<div class="box success-card">
+    <div class="success-icon">@Icon.Get("check")</div>
+    <h1 class="page-title">Đặt hàng thành công!</h1>
+    <p class="text-muted">Cảm ơn bạn đã mua sắm tại KidsFashion. Cửa hàng sẽ gọi số <b>@Model.Phone</b> để xác nhận đơn.</p>
+    <div class="order-meta">
+        <div><small>Mã đơn hàng</small><b>#@Model.OrderId</b></div>
+        <div><small>Tổng tiền</small><b class="price">@AdminFormat.Money(Model.TotalAmount)</b></div>
+        <div><small>Trạng thái</small><span class="@OrderStatus.CssClass(Model.Status)">@OrderStatus.Label(Model.Status)</span></div>
+    </div>
+    <div class="order-meta">
+        <div><small>Giao hàng</small><b>@OrderOptions.ShippingLabel(Model.ShippingMethod)</b></div>
+        <div><small>Phí giao hàng</small><b>@(Model.ShippingFee == 0 ? "Miễn phí" : AdminFormat.Money(Model.ShippingFee))</b></div>
+        <div><small>Thanh toán</small><b>@OrderOptions.PaymentLabel(Model.PaymentMethod)</b></div>
+    </div>
+    @if (Model.PaymentMethod == OrderOptions.BankTransfer)
+    {
+        <div class="bank-box">
+            <b>Thông tin chuyển khoản</b> <small>(tài khoản demo của đồ án)</small>
+            <dl class="confirm-list">
+                <dt>Ngân hàng</dt><dd>@OrderOptions.BankName</dd>
+                <dt>Số tài khoản</dt><dd>@OrderOptions.BankAccount</dd>
+                <dt>Chủ tài khoản</dt><dd>@OrderOptions.BankOwner</dd>
+                <dt>Số tiền</dt><dd><b>@AdminFormat.Money(Model.TotalAmount)</b></dd>
+                <dt>Nội dung</dt><dd><b>@OrderOptions.TransferContent(Model.OrderId)</b></dd>
+            </dl>
+        </div>
+    }
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+        <a class="btn-kid" href="@Url.Action("Detail", "Order", new { id = Model.OrderId })">Xem chi tiết đơn</a>
+        <a class="btn-outline-kid" href="@Url.Action("Index", "Product")">Tiếp tục mua sắm</a>
+    </div>
+</div>

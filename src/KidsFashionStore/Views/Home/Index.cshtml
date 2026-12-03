@@ -1,0 +1,101 @@
+﻿@using KidsFashionStore.Helpers
+@using KidsFashionStore.Models
+@using KidsFashionStore.Models.ViewModels
+@{
+    ViewBag.Title = "Trang chủ";
+    var newProducts = (List<ProductCardViewModel>)ViewBag.NewProducts;
+    var saleProducts = (List<ProductCardViewModel>)ViewBag.SaleProducts;
+    var tiles = (List<CategoryTileViewModel>)ViewBag.CategoryTiles;
+    var heroProducts = (List<ProductCardViewModel>)ViewBag.HeroProducts;
+    var promo = ViewBag.ActivePromotion as Promotion;
+    var noImg = Url.Content("~/Content/images/no-image.png");
+}
+<section class="hero">
+    <div>
+        <span class="hero-eyebrow">@Icon.Get("sparkle") Bộ sưu tập mới cho bé</span>
+        <h1>Mặc xinh mỗi ngày,<br /><em>vui chơi thoải mái</em></h1>
+        <p class="lead">Quần áo cotton mềm mại, an toàn cho làn da nhạy cảm của bé trai, bé gái và bé sơ sinh. Chọn size dễ dàng, giao hàng tận nơi.</p>
+        <div class="hero-actions">
+            <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product")">Mua sắm ngay @Icon.Get("arrow")</a>
+            <a class="btn-outline-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Xem khuyến mãi</a>
+        </div>
+        <div class="hero-stats">
+            <div><b>@ViewBag.ProductCount+</b><span>mẫu sản phẩm</span></div>
+            <div><b>@ViewBag.CategoryCount</b><span>danh mục</span></div>
+            <div><b>0 – 10</b><span>tuổi</span></div>
+        </div>
+    </div>
+    @if (heroProducts.Count == 3)
+    {
+        <div class="hero-collage">
+            @foreach (var h in heroProducts)
+            {
+                <a href="@Url.Action("Detail", "Product", new { id = h.ProductId })">
+                    <img src="@Url.Content(h.MainImage)" alt="@h.ProductName" onerror="this.onerror=null;this.src='@noImg'" />
+                    <span class="tag">@AdminFormat.Money(h.FinalPrice)</span>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<div class="perks">
+    <div class="perk"><span class="perk-ico">@Icon.Get("truck")</span><div><b>Giao hàng toàn quốc</b><span>Thanh toán khi nhận (COD)</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("refresh")</span><div><b>Đổi size miễn phí</b><span>Trong vòng 7 ngày</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("shield")</span><div><b>Chất liệu an toàn</b><span>Cotton mềm, thấm hút</span></div></div>
+    <div class="perk"><span class="perk-ico">@Icon.Get("phone")</span><div><b>Tư vấn chọn size</b><span>Hotline 0900 000 001</span></div></div>
+</div>
+
+@if (tiles.Any())
+{
+    <div class="section-head">
+        <div><h2>Mua theo danh mục</h2><p>Chọn nhanh món đồ bé cần</p></div>
+        <a class="more" href="@Url.Action("Index", "Product")">Tất cả sản phẩm →</a>
+    </div>
+    <div class="category-tiles">
+        @foreach (var c in tiles)
+        {
+            <a class="category-tile" href="@Url.Action("Index", "Product", new { categoryId = c.CategoryId })">
+                <span class="tile-img"><img src="@(string.IsNullOrEmpty(c.Image) ? noImg : Url.Content(c.Image))" alt="@c.CategoryName" loading="lazy" onerror="this.onerror=null;this.src='@noImg'" /></span>
+                @c.CategoryName
+                <small>@c.ProductCount sản phẩm</small>
+            </a>
+        }
+    </div>
+}
+
+@if (saleProducts.Any())
+{
+    <div class="section-head">
+        <div><h2>Đang giảm giá</h2><p>@(promo != null ? promo.PromotionName + " – áp dụng đến " + promo.EndDate.ToString("dd/MM/yyyy") : "Ưu đãi có hạn, nhanh tay kẻo hết")</p></div>
+        <a class="more" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Xem tất cả →</a>
+    </div>
+    <div class="product-grid">
+        @foreach (var p in saleProducts)
+        {
+            @Html.Partial("_ProductCard", p)
+        }
+    </div>
+}
+
+@if (promo != null)
+{
+    <div class="promo-banner">
+        <div>
+            <h3>@promo.PromotionName: giảm đến <span class="pct">@promo.DiscountPercent%</span></h3>
+            <p>Từ @promo.StartDate.ToString("dd/MM") đến hết @promo.EndDate.ToString("dd/MM/yyyy"). Giá đã giảm được hiển thị sẵn trên từng sản phẩm.</p>
+        </div>
+        <a class="btn-kid btn-lg" href="@Url.Action("Index", "Product", new { sort = "sale", saleOnly = true })">Săn ưu đãi @Icon.Get("arrow")</a>
+    </div>
+}
+
+<div class="section-head">
+    <div><h2>Hàng mới về</h2><p>Những mẫu vừa lên kệ</p></div>
+    <a class="more" href="@Url.Action("Index", "Product", new { sort = "newest" })">Xem tất cả →</a>
+</div>
+<div class="product-grid">
+    @foreach (var p in newProducts)
+    {
+        @Html.Partial("_ProductCard", p)
+    }
+</div>
