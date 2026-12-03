@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    File     : QL_ThoiTrangTreEm.sql
    Mô tả    : Tạo database + 9 bảng + ràng buộc + chỉ mục + dữ liệu mẫu (ảnh thật CC0)
-   Phiên bản: v1.0
+   Phiên bản: v1.1 (thêm PaymentMethod, ShippingMethod, ShippingFee cho Orders)
    Owner    : Hồ Quốc Sử (2001240412)
    ---------------------------------------------------------------------
    HƯỚNG DẪN : Mở bằng SSMS -> Execute (F5). Script CHẠY LẠI ĐƯỢC:
@@ -137,10 +137,16 @@ CREATE TABLE dbo.Orders
     TotalAmount     DECIMAL(18,0)     NOT NULL CONSTRAINT DF_Orders_Total DEFAULT (0),
     Status          VARCHAR(20)       NOT NULL CONSTRAINT DF_Orders_Status DEFAULT ('Pending'),
     Note            NVARCHAR(255)     NULL,
+    PaymentMethod   VARCHAR(20)       NOT NULL CONSTRAINT DF_Orders_Payment  DEFAULT ('COD'),
+    ShippingMethod  VARCHAR(20)       NOT NULL CONSTRAINT DF_Orders_Shipping DEFAULT ('Standard'),
+    ShippingFee     DECIMAL(18,0)     NOT NULL CONSTRAINT DF_Orders_ShipFee  DEFAULT (0),
     CONSTRAINT PK_Orders          PRIMARY KEY (OrderId),
     CONSTRAINT FK_Orders_Users    FOREIGN KEY (UserId) REFERENCES dbo.Users (UserId),
     CONSTRAINT CK_Orders_Status   CHECK (Status IN ('Pending', 'Confirmed', 'Shipping', 'Completed', 'Cancelled')),
-    CONSTRAINT CK_Orders_Total    CHECK (TotalAmount >= 0)
+    CONSTRAINT CK_Orders_Total    CHECK (TotalAmount >= 0),
+    CONSTRAINT CK_Orders_Payment  CHECK (PaymentMethod IN ('COD', 'BankTransfer')),
+    CONSTRAINT CK_Orders_Shipping CHECK (ShippingMethod IN ('Standard', 'Express')),
+    CONSTRAINT CK_Orders_ShipFee  CHECK (ShippingFee >= 0)
 );
 GO
 
@@ -652,9 +658,13 @@ FROM (VALUES
 JOIN dbo.Products p        ON p.ProductName = d.ProductName
 JOIN dbo.ProductVariants v ON v.ProductId = p.ProductId AND v.Size = d.Size;
 
--- Đồng bộ TotalAmount của mỗi đơn theo tổng chi tiết (nhất quán dữ liệu)
+-- Phương thức thanh toán / giao hàng mẫu (mặc định COD + giao tiêu chuẩn miễn phí)
+UPDATE dbo.Orders SET PaymentMethod = 'BankTransfer' WHERE OrderId % 3 = 0;
+UPDATE dbo.Orders SET ShippingMethod = 'Express', ShippingFee = 30000 WHERE OrderId % 4 = 0;
+
+-- Đồng bộ TotalAmount = tổng tiền hàng + phí giao hàng (nhất quán dữ liệu)
 UPDATE o
-SET o.TotalAmount = x.Total
+SET o.TotalAmount = x.Total + o.ShippingFee
 FROM dbo.Orders o
 JOIN (SELECT OrderId, SUM(Quantity * UnitPrice) AS Total
       FROM dbo.OrderDetails GROUP BY OrderId) x ON x.OrderId = o.OrderId;

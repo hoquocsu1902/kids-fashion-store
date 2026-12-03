@@ -76,6 +76,9 @@ erDiagram
         decimal TotalAmount
         varchar Status
         nvarchar Note
+        varchar PaymentMethod
+        varchar ShippingMethod
+        decimal ShippingFee
     }
 
     ORDER_DETAILS {

@@ -88,6 +88,9 @@ namespace KidsFashionStore.Controllers
                     Phone = x.Phone,
                     ShippingAddress = x.ShippingAddress,
                     Note = x.Note,
+                    PaymentMethod = x.PaymentMethod,
+                    ShippingMethod = x.ShippingMethod,
+                    ShippingFee = x.ShippingFee,
                     TotalAmount = x.TotalAmount,
                     Status = x.Status
                 }).FirstOrDefault();
